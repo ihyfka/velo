@@ -10,6 +10,7 @@ import axios from "axios";
 import bcrypt from "bcrypt";
 import DOMPurify from "isomorphic-dompurify";
 import slugify from "slugify";
+import nanoid from "nanoid";
 import { jwtVerify } from "jose";
 import crypto from "node:crypto";
 import cookieParser from "cookie-parser";
@@ -306,7 +307,7 @@ app.post("/server/publish-new-article", async (req, res) => {
     const safeSubtitle = DOMPurify.sanitize(subtitle);
     const safeMarkdown = DOMPurify.sanitize(content);
 
-    const slug = slugify(safeTitle, { lower: true, strict: true })
+    const slug = `${slugify(safeTitle, { lower: true, strict: true })}-${nanoid(5)}`;
     const now = new Date().toISOString();
 
     const { data, error } = await supabaseClient
@@ -332,23 +333,41 @@ app.post("/server/publish-new-article", async (req, res) => {
   }
 })
 
-
-/* getting articles */
-app.get("/server/api/news", async (req, res) => {
+/* retrieving articles */
+app.get("/server/get-article", async (req, res) => {
+  const {slug} = req.query;
   try {
-    const apiResponse = await axios.get(process.env.ARTICLE_DATA_URL, {});
-    res.json(apiResponse.data);
+    const { data: article, error } = await supabase
+      .from("articles")
+      .select('*')
+      .eq("slug", slug)
+      .single();
+
+    if (error || !article) return res.status(404).json({ error: "Article not found" });
+    return res.status(200).json(article);
   } catch (error) {
-    if (error.response) {
-      res.status(error.response.status).json({
-        error: error.response.data,
-        message: error.response.status,
-      });
-    } else {
-      res.status(500).json({ message: "Internal server error" });
-    }
+    return res.status(500).json({ error: 'Failed to fetch' });
   }
-});
+})
+
+
+
+/* getting mock articles */
+// app.get("/server/api/news", async (req, res) => {
+//   try {
+//     const apiResponse = await axios.get(process.env.ARTICLE_DATA_URL, {});
+//     res.json(apiResponse.data);
+//   } catch (error) {
+//     if (error.response) {
+//       res.status(error.response.status).json({
+//         error: error.response.data,
+//         message: error.response.status,
+//       });
+//     } else {
+//       res.status(500).json({ message: "Internal server error" });
+//     }
+//   }
+// });
 
 /* init */
 app.get("/server/user", async (req, res) => {
