@@ -1,0 +1,241 @@
+.content-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #f9f9f9;
+  color: #292929;
+  line-height: 1.6;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: auto;
+  min-height: 0;
+}
+
+.content-container::-webkit-scrollbar {
+  width: 4px;
+  background-color: inherit;
+}
+
+.content-container::-webkit-scrollbar-thumb {
+  background-color: #0005;
+  border-radius: 10px;
+}
+
+.sub-header {
+  position: sticky;
+  top: 0;
+  width: 90%;
+  justify-content: left;
+  margin: 1rem 0 7px;
+  border-bottom: 1px solid #e0e2e6;
+}
+
+.sub-header div:first-child {
+  position: relative;
+  padding: 2rem 0 10px 0;
+  flex-shrink: 0;
+  background: #f9f9f9;
+}
+
+.sub-header div span {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.article-preview-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 5px;
+  width: 90%;
+  height: auto;
+  max-width: 900px;
+  border-bottom: 1px solid #e0e2e6;
+}
+
+.author {
+  display: flex;
+  margin-bottom: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.author img {
+  object-fit: cover;
+  margin-right: 1%;
+  width: 25px;
+  height: 25px;
+  object-position: center;
+  border-radius: 50%;
+}
+
+.author span {
+  font-size: 14px;
+  font-weight: 500;
+  flex: 1;
+}
+
+.author > div:first-child {
+  display: inherit;
+  align-items: center;
+  flex: 1;
+}
+
+.author > div:nth-child(2) {
+  display: inherit;
+  align-items: center;
+  cursor: pointer;
+  color: #5c5c5c;
+}
+
+.article-preview-card > div:nth-child(2) {
+  display: grid;
+  margin-bottom: 15px;
+  justify-self: center;
+  align-items: center;
+  grid-template-columns: 1fr .2fr;
+  column-gap: 4%;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  justify-self: left;
+  width: 100%;
+  cursor: pointer;
+}
+
+.article-preview-text {
+  margin-bottom: 7px;
+  display: -webkit-box;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  max-width: 100%;
+  -webkit-box-flex: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #292929;
+  word-break: break-word;
+  text-overflow: ellipsis;
+  font-weight: 800;
+  font-size: 27px;
+  letter-spacing: -.05rem;
+  line-height: 2rem;
+}
+
+.subtext {
+  display: -webkit-box;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  line-height: 1.4rem;
+  max-width: 100%;
+  -webkit-box-flex: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  text-overflow: ellipsis;
+  font-weight: 400;
+  font-size: 16px;
+}
+
+.img-holder {
+  width: 150px;
+  height: 100px;
+  aspect-ratio: 16/9;
+  align-self: center;
+  justify-self: end;
+}
+
+.img {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.date-published {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+}
+
+.date-published > div:first-child {
+  display: inherit;
+  margin-right: 10%;
+}
+
+.popularity {
+  display: flex;
+  justify-content: space-evenly;
+  width: 20%;
+}
+
+.popularity > div:first-child,
+.popularity > div:last-child {
+  display: inherit;
+  align-items: center;
+  margin-right: 10px;
+}
+
+.popularity svg {
+  margin-right: 3px;
+}
+
+@media screen and (max-width: 1000px) {
+  .author img {
+    margin-right: 3%;
+  }
+
+  .sub-header {
+    width: 90%;
+  }
+
+  .sub-header div:first-child {
+    padding: 20px 0 10px;
+  }
+
+  .article-preview-text {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.5rem;
+    line-clamp: 3;
+    -webkit-line-clamp: 3;
+  }
+
+  .subtext {
+    font-size: 16px;
+    line-height: 1.2rem;
+    width: 90%;
+  }
+
+  .date-published {
+    font-size: 13px;
+    width: 100%;
+  }
+
+  .date-published > div:first-child {
+    flex: 1;
+  }
+
+  .popularity {
+    align-items: center;
+    justify-content: end;
+  }
+
+  .img-holder {
+    width: 100px;
+    height: 70px;
+  }
+}
+
+@media screen and (max-width: 700px) {
+  .m-ad {
+    padding: 10px;
+    width: 90%;
+    min-height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #11182720;
+  }
+}

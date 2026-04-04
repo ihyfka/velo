@@ -1,0 +1,44 @@
+.overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100dvh;
+  background: #f9f9f9;
+}
+
+.cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: inherit;
+}
+
+.loader {
+  width: 25px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  animation: l5 2s infinite linear alternate;
+}
+
+@keyframes l5 {
+  0% {
+    box-shadow: 40px 0 #111827, -40px 0 #11182720;
+    background: #111827
+  }
+
+  33% {
+    box-shadow: 40px 0 #111827, -40px 0 #11182720;
+    background: #11182720
+  }
+
+  66% {
+    box-shadow: 40px 0 #11182720, -40px 0 #111827;
+    background: #11182720
+  }
+
+  100% {
+    box-shadow: 40px 0 #11182720, -40px 0 #111827;
+    background: #111827
+  }
+}

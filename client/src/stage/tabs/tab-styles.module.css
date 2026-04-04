@@ -1,0 +1,169 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 2rem 25px 2rem;
+  min-width: 100%;
+  min-height: 0;
+  color: #292929;
+  background: #f9f9f9;
+}
+
+.box {
+  position: relative;
+  background: #f9f9f950;
+  line-height: 1.6;
+  overflow-x: auto;
+  scrollbar-width: none;
+  width: 100%;
+  max-width: 900px;
+}
+
+.box > div:first-child {
+  position: sticky;
+  padding-top: 25px;
+  top: 0;
+  overflow: hidden;
+  background: #f9f9f9;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  margin: 16px 0 2rem;
+}
+
+.header span {
+  flex: 1;
+  font-size: 27px;
+  font-weight: 600;
+}
+
+.header button {
+  padding: 10px 16px;
+  border: none;
+  font-size: 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  background: #0c8603;
+}
+
+.header button:hover {
+  background: #0c8603cc;
+}
+
+.sub-headers {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  justify-content: flex-start;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid #e0e2e6;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sub-headers div {
+  position: relative;
+  margin: 0 16px;
+  padding: 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sub-headers div:first-child {
+  margin-left: 0;
+}
+
+.sub-headers div:last-child {
+  margin-right: 0;
+}
+
+.sub-headers div.active {
+  border-bottom: 2px solid #0c8603;
+}
+
+.active-subtab {
+  font-size: 15px;
+}
+
+.tab-list {
+  overflow-y: auto;
+}
+
+.tab-list div {
+  align-items: center;
+  margin-bottom: 1.5%;
+  padding: 10px;
+  background: #11182707;
+}
+
+.tab-list div:hover {
+  color: #fff;
+  background: #0c8603;
+  cursor: pointer;
+}
+
+.tab-list div span {
+  font-size: 15px;
+}
+
+.help-msg {
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.help-msg span {
+  font-size: 18px;
+}
+
+.feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  background: none;
+}
+
+.feedback textarea {
+  padding: 20px;
+  max-width: 520px;
+  height: 250px;
+  width: 100%;
+  resize: none;
+  outline: none;
+  border-radius: 7px;
+  border: 1px solid #11182710;
+  font-size: 20px;
+  color: #292929;
+  background: #11182710;
+}
+
+.feedback button {
+  margin-top: 5%;
+  padding: 10px 16px;
+  border: 0;
+  font-size: 14px;
+  background: #0c8603;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.feedback button:hover {
+  background: #0c8603cc;
+}
+
+@media screen and (max-width: 700px) {
+  .container {
+    padding: 0 1.7rem 1.7rem;
+  }
+
+  .header span {
+    font-size: 25px;
+  }
+
+  .sub-headers div {
+    overflow-x: auto;
+    margin: 0 10px;
+  }
+}

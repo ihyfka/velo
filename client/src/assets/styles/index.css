@@ -1,0 +1,24 @@
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: var(--secondary-family);
+}
+
+:root {
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --zeroth-family: velo-default, sans-serif;
+  --primary-family: Vollkorn, serif;
+  --secondary-family: "Google Sans Flex", sans-serif;
+  --tertiary-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  
+  color-scheme: light dark;
+  --p-white: #fff;
+
+  text-rendering: optimizeLegibility;
+  
+}

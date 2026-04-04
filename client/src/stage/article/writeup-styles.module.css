@@ -1,0 +1,172 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  color: #292929;
+  margin: 2rem;
+  padding: 0 2rem;
+  justify-self: center;
+  max-width: 900px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  min-height: 0;
+}
+
+.container::-webkit-scrollbar {
+  width: 4px;
+  background-color: inherit;
+}
+
+.container::-webkit-scrollbar-thumb {
+  background-color: #0005;
+  border-radius: 10px;
+}
+
+.title {
+  padding: 10px 0 1rem;
+}
+
+.title span {
+  font-size: 45px;
+  font-weight: 700;
+  line-height: 3rem;
+}
+
+.subheader {
+  font-size: 23px;
+  color: #535558;
+}
+
+.details {
+  display: flex;
+  margin: 3% 0 5rem;
+  padding-bottom: 2rem;
+  align-items: center;
+  border-bottom: 1px solid #e0e2e6;
+}
+
+.details span {
+  margin: 0 1%;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  margin-right: 5px;
+}
+
+.author img {
+  object-fit: cover;
+  width: 35px;
+  height: 35px;
+  object-position: center;
+  border-radius: 50%;
+}
+
+.author-name {
+  margin-right: 1%;
+}
+
+.image {
+  width: 100%;
+  max-height: 23rem;
+  margin-bottom: 3rem;
+}
+
+.dispImg {
+  object-fit: cover;
+  height: 100%;
+  width: 100%;
+}
+
+.actual-text {
+  font-size: 20px;
+  line-height: 2rem;
+  color: #292929;
+}
+
+.actual-text :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.actual-text h1 {
+  font-size: 30px;
+}
+
+.actual-text h2 {
+  font-size: 25px;
+}
+
+.actual-text h3 {
+  font-size: 20px;
+}
+
+.actual-text h4 {
+  font-size: 18px;
+}
+
+.actual-text h5 {
+  font-size: 15px;
+}
+
+.actual-text h6 {
+  font-size: 13px;
+}
+
+.actual-text p {
+  margin-bottom: 2rem;
+}
+
+@media screen and (max-width: 700px) {
+  .container {
+    padding: 0 1.7rem;
+    scrollbar-width: auto;
+  }
+
+  .title span {
+    font-size: 39px;
+    line-height: 2.7rem;
+  }
+
+  .subheader {
+    font-size: 22px;
+  }
+
+  .image {
+    max-height: 20rem;
+  }
+}
+
+@media screen and (max-width: 500px) {
+  .container {
+    padding: 0;
+    scrollbar-width: none;
+  }
+
+  .title span {
+    font-size: 27px;
+    line-height: 2rem;
+  }
+
+  .subheader {
+    font-size: 18px;
+  }
+
+  .details {
+    margin: 25px 0 2.5rem;
+  }
+
+  .image {
+    max-height: 13rem;
+  }
+
+  .actual-text {
+    font-size: 18px;
+    line-height: 1.9rem;
+  }
+
+  .actual-text p {
+    margin-bottom: 1.9rem;
+  }
+}
