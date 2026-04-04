@@ -8,6 +8,8 @@ import { JWKS } from "./src/config/jose.js";
 import cors from "cors";
 import axios from "axios";
 import bcrypt from "bcrypt";
+import DOMPurify from "isomorphic-dompurify";
+import slugify from "slugify";
 import { jwtVerify } from "jose";
 import crypto from "node:crypto";
 import cookieParser from "cookie-parser";
@@ -295,7 +297,43 @@ app.post("/server/auth/sign-in/verify", requestLimiter, async (req, res) => {
   }
 });
 
-/* Getting articles */
+/* creating article */
+app.post("/server/publish-new-article", async (req, res) => {
+  if (req.method !== "POST") return res.status(405).send("Method conflict");
+  try {
+    const { title, subtitle, content } = req.body;
+    const safeTitle = DOMPurify.sanitize(title);
+    const safeSubtitle = DOMPurify.sanitize(subtitle);
+    const safeMarkdown = DOMPurify.sanitize(content);
+
+    const slug = slugify(safeTitle, { lower: true, strict: true })
+    const now = new Date().toISOString();
+
+    const { data, error } = await supabaseClient
+      .from()
+      .from("articles")
+      .insert({
+        title: safeTitle,
+        subtitle: safeSubtitle,
+        slug: slug,
+        content: safeMarkdown, 
+        published: true,
+        created_at: now,
+        updated_at: now,
+      })
+      .select();
+    
+    if (error) throw error;
+    return res.status(201).json({ message: "Article saved successful", data });
+
+  } catch {
+    console.error("Save error:", error);
+    return res.status(500).json({ error: "Failed to save article" });
+  }
+})
+
+
+/* getting articles */
 app.get("/server/api/news", async (req, res) => {
   try {
     const apiResponse = await axios.get(process.env.ARTICLE_DATA_URL, {});
@@ -312,6 +350,7 @@ app.get("/server/api/news", async (req, res) => {
   }
 });
 
+/* init */
 app.get("/server/user", async (req, res) => {
   const accessToken = req.cookies.access_token;
   const refreshToken = req.cookies.refresh_token;
@@ -394,6 +433,7 @@ app.get("/server/user", async (req, res) => {
   return res.status(401).json({ user: null });
 });
 
+/* log-out */
 app.post("/server/logout", async (req, res) => {
   // const handleLogout = async () => {
   //   try {
