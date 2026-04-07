@@ -1,5 +1,6 @@
 import load from "./load-styles.module.css";
 import shimmer from "./shimmer-styles.module.css";
+import pulse from "./pulse-styles.module.css";
 import { useState, useLayoutEffect } from "react";
 
 export const Load = () => {
@@ -22,7 +23,7 @@ export const Dots = () => {
   );
 };
 
-export const ShimmerArticle = ({ itemHeight = 175 }) => {
+export const ShimmerFeed = ({ itemHeight = 175 }) => {
   const [itemCount, setItemCount] = useState(0);
   useLayoutEffect(() => {
     const count = Math.ceil(window.innerHeight / itemHeight);
@@ -46,6 +47,48 @@ export const ShimmerArticle = ({ itemHeight = 175 }) => {
             </div>
             <div className={shimmer.img}></div>
           </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export const ShimmerArticle = ({ itemHeight = 175 }) => {
+  const [itemCount, setItemCount] = useState(0);
+  useLayoutEffect(() => {
+    const count = Math.ceil(window.innerHeight / itemHeight);
+    setItemCount(count);
+  }, [itemHeight]);
+
+  return (
+    <div className={pulse["skeleton-wrapper"]}>
+      <div
+        className={`${pulse["skeleton-pulse"]} ${pulse["skeleton-title"]}`}
+      ></div>
+      <div
+        className={`${pulse["skeleton-pulse"]} ${pulse["skeleton-subtitle"]}`}
+      ></div>
+      <div
+        className={`${pulse["skeleton-pulse"]} ${pulse["skeleton-author"]}`}
+      ></div>
+      <div
+        className={`${pulse["skeleton-pulse"]} ${pulse["skeleton-image"]}`}
+      ></div>
+
+      {Array.from({ length: itemCount }).map((_, index) => (
+        <div key={index} className={pulse["skeleton-block"]}>
+          <div
+            className={`${pulse["skeleton-pulse"]} ${pulse["skeleton-text"]}`}
+          ></div>
+          <div
+            className={`${pulse["skeleton-pulse"]} ${pulse["skeleton-text"]}`}
+          ></div>
+          <div
+            className={`${pulse["skeleton-pulse"]} ${pulse["skeleton-text"]}`}
+          ></div>
+          <div
+            className={`${pulse["skeleton-pulse"]} ${pulse["skeleton-text"]} ${pulse.short}`}
+          ></div>
         </div>
       ))}
     </div>
