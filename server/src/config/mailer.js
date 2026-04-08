@@ -5,9 +5,12 @@ import nodemailer from "nodemailer";
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
-    user: process.env.MAIL_USERNAME,
-    pass: process.env.MAIL_PASS,
+    user: process.env.STMP_USER,
+    pass: process.env.STMP_PASS,
   },
+  connectionTimeout: 7000,
+  greetingTimeout: 7000,
+  socketTimeout: 7000,
 });
 
 /**
