@@ -1,5 +1,6 @@
 import dotenv from "dotenv";
 dotenv.config();
+import { createClient } from "@supabase/supabase-js";
 import { supabaseAdmin, supabaseClient } from "./src/config/supabase.js";
 import { generateDetPassword, generateDetUsername } from "./src/utils/hash.js";
 import { sendEmail } from "./src/config/mailer.js";
@@ -10,32 +11,39 @@ import axios from "axios";
 import bcrypt from "bcrypt";
 import DOMPurify from "isomorphic-dompurify";
 import slugify from "slugify";
-import nanoid from "nanoid";
+import { nanoid } from "nanoid";
 import { jwtVerify } from "jose";
 import crypto from "node:crypto";
 import cookieParser from "cookie-parser";
 import express from "express";
 const app = express();
 const PORT = process.env.PORT || 3000;
-
-app.use(cors({ origin: true, credentials: true }));
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173",
+      "http://localhost:3000",
+      process.env.CLIENT_URL,
+    ],
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true,
+  }),
+);
 app.set("trust proxy", 1);
 app.use(cookieParser(process.env.COOKIE_SIGN));
 app.use(express.json());
 
 // This catches the "invisible" errors that don't hit your try/catch
-process.on('unhandledRejection', (reason, promise) => {
-  console.error('--- UNHANDLED REJECTION ---');
+process.on("unhandledRejection", (reason, promise) => {
+  console.error("--- UNHANDLED REJECTION ---");
   console.error(reason);
 });
 
-process.on('uncaughtException', (err) => {
-  console.error('--- UNCAUGHT EXCEPTION ---');
+process.on("uncaughtException", (err) => {
+  console.error("--- UNCAUGHT EXCEPTION ---");
   console.error(err);
 });
 // Ends the catch of "invisible" errors that don't hit your try/catch
-
-
 
 /* create otp */
 const requestOtp = async (email, fullName) => {
@@ -232,14 +240,14 @@ app.post("/server/auth/verify-otp", async (req, res) => {
     res.cookie("access_token", verifyRes.session.access_token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      sameSite: "lax",
       maxAge: 1000 * 60 * 15,
     });
 
     res.cookie("refresh_token", verifyRes.session.refresh_token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      sameSite: "lax",
       maxAge: 1000 * 60 * 60 * 24 * 20,
     });
 
@@ -301,8 +309,49 @@ app.post("/server/auth/sign-in/verify", requestLimiter, async (req, res) => {
 /* creating article */
 app.post("/server/publish-new-article", async (req, res) => {
   if (req.method !== "POST") return res.status(405).send("Method conflict");
+
   try {
-    const { title, subtitle, content } = req.body;
+    const token = req.cookies.access_token;
+    if (!token)
+      return res
+        .status(401)
+        .json({ error: "Unauthorized: Missing session cookie" });
+    let authorId;
+    try {
+      const { payload } = await jwtVerify(token, JWKS);
+      authorId = payload.sub;
+    } catch (err) {
+      console.error("JWT Verification failed:", err.message);
+      return res.status(403).json({ error: "Invalid or expired token" });
+    }
+
+    const { title, subtitle, content, thumbnail } = req.body;
+
+    if (thumbnail) {
+      try {
+        const imageRes = await fetch(thumbnail, { method: "HEAD" });
+        const type = imageRes.headers.get("content-type");
+        if (!type || !type.startsWith("image/")) {
+          return res
+            .status(400)
+            .json({ error: "Thumbnail is not type of image." });
+        }
+      } catch {
+        return res.status(400).json({ error: "Could not verify image." });
+      }
+    }
+
+    if (!title || title.trim().length < 5) {
+      return res
+        .status(400)
+        .json({ error: "Title must be at least 5 characters." });
+    }
+    if (!content || content.trim().length < 50) {
+      return res
+        .status(400)
+        .json({ error: "Article content must be at least 50 characters." });
+    }
+
     const safeTitle = DOMPurify.sanitize(title);
     const safeSubtitle = DOMPurify.sanitize(subtitle);
     const safeMarkdown = DOMPurify.sanitize(content);
@@ -310,45 +359,76 @@ app.post("/server/publish-new-article", async (req, res) => {
     const slug = `${slugify(safeTitle, { lower: true, strict: true })}-${nanoid(5)}`;
     const now = new Date().toISOString();
 
-    const { data, error } = await supabaseClient
-      .from()
+    const { data, error } = await supabaseAdmin
       .from("articles")
       .insert({
         title: safeTitle,
         subtitle: safeSubtitle,
         slug: slug,
-        content: safeMarkdown, 
+        thumbnail_url: thumbnail,
+        content: safeMarkdown,
+        author_id: authorId,
         published: true,
         created_at: now,
         updated_at: now,
       })
       .select();
-    
-    if (error) throw error;
-    return res.status(201).json({ message: "Article saved successful", data });
 
-  } catch {
+    if (error) {
+      if (error.code === "23505") {
+        return res
+          .status(409)
+          .json({ error: "An article with this title already exists." });
+      }
+      throw error;
+    }
+    return res.status(201).json({ message: "Article saved successful", data });
+  } catch (error) {
     console.error("Save error:", error);
     return res.status(500).json({ error: "Failed to save article" });
   }
-})
+});
 
-/* retrieving articles */
-app.get("/server/get-article", async (req, res) => {
-  const {slug} = req.query;
+/* retrieving feed */
+app.get("/server/api/feed", async (req, res) => {
+  const token = req.cookies.access_token;
+  if (!token || token === "undefined" || token === "null") {
+    return res
+      .status(401)
+      .json({ error: "Unauthorized: Invalid or missing token" });
+  } 
+  const sbScopedClient = createClient(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_ANON_KEY,
+    {
+      global: {
+        headers: { Authorization: `Bearer ${token}` },
+      },
+    },
+  );
+
   try {
-    const { data: article, error } = await supabase
+    const { data: article, error } = await sbScopedClient
       .from("articles")
-      .select('*')
-      .eq("slug", slug)
-      .single();
+      .select(
+        `id, title, subtitle, slug, thumbnail_url, created_at, author:public_profiles!author_id (
+        id,
+        full_name,
+        username,
+        avatar_url
+      )`,
+      )
+      .order("created_at", { ascending: false });
 
-    if (error || !article) return res.status(404).json({ error: "Article not found" });
+    if (error) {
+      console.error("feed", error.message);
+      return res.status(404).json({ error: "Feed fetch error." });
+    }
     return res.status(200).json(article);
   } catch (error) {
-    return res.status(500).json({ error: 'Failed to fetch' });
+    return res.status(500).json({ error: "Failed to fetch feed." });
   }
-})
+});
 
 
 
@@ -436,17 +516,24 @@ app.get("/server/user", async (req, res) => {
     res.cookie("access_token", data.session.access_token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      sameSite: "lax",
       maxAge: 1000 * 60 * 15,
     });
 
     res.cookie("refresh_token", data.session.refresh_token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      sameSite: "lax",
       maxAge: 1000 * 60 * 60 * 24 * 20,
     });
-    return res.status(200).json({ user: data.session.user });
+    return res.status(200).json({
+      user: {
+        id: data.session.user.sub,
+        email: data.session.user.email,
+        full_name: data.session.user.user_metadata?.full_name,
+        user_name: data.session.user.user_metadata?.username,
+      },
+    });
   }
   res.clearCookie("access_token");
   return res.status(401).json({ user: null });
@@ -477,12 +564,12 @@ app.post("/server/logout", async (req, res) => {
   res.clearCookie("access_token", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
+    sameSite: "lax",
   });
   res.cookie("refresh_token", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
+    sameSite: "lax",
   });
   return res
     .status(200)
