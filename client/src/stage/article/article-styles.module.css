@@ -214,7 +214,7 @@
   }
 
   .date-published > div:first-child {
-    flex: 1;
+    margin-right: 30%;
   }
 
   .popularity {

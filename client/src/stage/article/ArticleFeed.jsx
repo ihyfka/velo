@@ -2,7 +2,7 @@ import { Outlet } from "react-router-dom";
 import { Article } from "./Article";
 import article from "./article-styles.module.css";
 
-export const ArticlePreview = () => {
+export const ArticleFeed = () => {
   return (
     <>
       <div className={article["content-container"]}>

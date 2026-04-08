@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   color: #292929;
-  margin: 2rem;
+  margin: 2rem 2rem;
   padding: 0 2rem;
   justify-self: center;
   max-width: 900px;
@@ -39,7 +39,7 @@
 
 .details {
   display: flex;
-  margin: 3% 0 5rem;
+  margin: 3% 0 4rem;
   padding-bottom: 2rem;
   align-items: center;
   border-bottom: 1px solid #e0e2e6;
@@ -68,8 +68,10 @@
 }
 
 .image {
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  max-height: 23rem;
+  height: 30rem;
   margin-bottom: 3rem;
 }
 
@@ -77,6 +79,13 @@
   object-fit: cover;
   height: 100%;
   width: 100%;
+}
+
+.img-caption {
+  margin-top: 7px;
+  font-size: 15px;
+  color: #888;
+  text-align: center;
 }
 
 .actual-text {
@@ -115,7 +124,7 @@
 }
 
 .actual-text p {
-  margin-bottom: 2rem;
+  margin-bottom: 30px;
 }
 
 @media screen and (max-width: 700px) {
@@ -163,10 +172,10 @@
 
   .actual-text {
     font-size: 18px;
-    line-height: 1.9rem;
+    line-height: 1.7rem;
   }
 
   .actual-text p {
-    margin-bottom: 1.9rem;
+    margin-bottom: 1.5rem;
   }
 }

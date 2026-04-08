@@ -1,35 +1,36 @@
 import { Fragment, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ShimmerArticle } from "@/load/Loading";
+import { ShimmerFeed } from "@/load/Loading";
+import pfp from "@/assets/images/default-avatar.jpg";
+import tbimg from "@/assets/images/default-thumbnail.png";
 import { MobileAd } from "../components/AdSpace";
 import { useNavigate } from "react-router-dom";
 import article from "./article-styles.module.css";
 
-async function getNews() {
-  const res = await fetch("/server/api/news");
+async function getArticleFeed() {
+  const res = await fetch("/server/api/feed", {
+    credentials: "include",
+  });
   if (!res.ok) {
-    throw new Error("getNews failed");
+    throw new Error("get article feed failed");
   }
   const data = await res.json();
-  return data.top_news[5];
+  return data;
 }
 
-export const Article = ({ setArticleId }) => {
+export const Article = () => {
   const navigate = useNavigate();
-  //  on start, fetch exixting data from db and use ternitary operator with state.
-  const [someFunc, setSomeFunc] = useState(true);
-  //
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["news"],
-    queryFn: getNews,
-    staleTime: 60 * 60 * 1000,
-  });
 
-  if (isLoading) return <ShimmerArticle />;
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["feed"],
+    queryFn: getArticleFeed,
+    staleTime: 1000 * 60 * 5,
+  });
+  if (isLoading) return <ShimmerFeed />;
   if (error)
     return (
       <div
-        onClick={() => getNews}
+        onClick={() => getArticleFeed}
         style={{
           color: "#c00",
           textAlign: "center",
@@ -38,29 +39,29 @@ export const Article = ({ setArticleId }) => {
         }}
       >
         <span style={{ color: "#c00", margin: "10px 0" }}>
-          Unable to load articles.
+          Unable to load feed.
         </span>
-        {/* <p
-          style={{
-            cursor: "pointer",
-            background: "green",
-          }}
-        >
-          Refresh
-        </p> */}
       </div>
     );
 
   return (
     <>
-      {someFunc ? (
-        data.news?.map((result, index) => (
+      {data.length !== 0 ? (
+        data?.map((result, index) => (
           <Fragment key={result?.id}>
             <div className={article["article-preview-card"]}>
               <div className={article.author}>
                 <div>
-                  <img src={result?.image} alt="cover" />
-                  <span>{result?.authors}</span>
+                  <img
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = pfp;
+                    }}
+                    src={result?.author?.avatar_url || pfp}
+                    alt="cover"
+                  />
+                  <span>{result?.author?.full_name}</span>
                 </div>
                 <div>
                   <svg
@@ -77,19 +78,29 @@ export const Article = ({ setArticleId }) => {
               <div>
                 <div
                   className={article.content}
-                  onClick={() => navigate("/feed/article/:id")}
+                  onClick={() => {
+                    navigate(`/article/${result?.slug}`);
+                  }}
                 >
                   <div className={article["article-preview-text"]}>
                     <span>{result?.title}</span>
                   </div>
-                  <div className={article.subtext}>{result?.summary}</div>
+                  <div className={article.subtext}>{result?.subtitle}</div>
                 </div>
 
                 <div className={article["img-holder"]}>
                   <img
+                    loading="lazy"
                     className={article.img}
-                    src={result?.image}
-                    alt="cover"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = tbimg;
+                    }}
+                    src={
+                      `https://wsrv.nl/?url=${result?.thumbnail_url}&w=400&output=webp` ||
+                      tbimg
+                    }
+                    alt={"thumbnail"}
                   />
                 </div>
               </div>
@@ -105,7 +116,11 @@ export const Article = ({ setArticleId }) => {
                   >
                     <path d="M6.643,13.072,17.414,2.3a1.027,1.027,0,0,1,1.452,0L20.7,4.134a1.027,1.027,0,0,1,0,1.452L9.928,16.357,5,18ZM21,20H3a1,1,0,0,0,0,2H21a1,1,0,0,0,0-2Z" />
                   </svg>
-                  {result?.publish_date}
+                  {new Date(result?.created_at).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
                 </div>
                 <div className={article.popularity}>
                   <div>
@@ -167,23 +182,7 @@ export const Article = ({ setArticleId }) => {
         ))
       ) : (
         <div>
-          <div>title</div>
-          <div>subheader</div>
-          <div>
-            flex
-            <div>author-image</div>
-            <div>
-              {" "}
-              flex-column
-              <div>author</div>
-              <div>pubdate</div>
-            </div>
-          </div>
-
-          <div>image</div>
-          <div>text-body</div>
-
-          <div>author short bio</div>
+          <span>No articles found.</span>
         </div>
       )}
     </>
