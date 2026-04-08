@@ -59,15 +59,13 @@ export function MetricsView() {
             </div>
             <div className={tabstyle["sub-headers"]}>
               {subtabs.map((tab) => (
-                <div
+                <button
                   key={tab.id}
                   className={metricsTab === tab.id ? tabstyle.active : ""}
                   onClick={() => setMetricsTab(tab.id)}
                 >
-                  <span className={tabstyle["active-subtab"]}>
-                    {tab.label}
-                  </span>
-                </div>
+                  <span>{tab.label}</span>
+                </button>
               ))}
             </div>
           </div>

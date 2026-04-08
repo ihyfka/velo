@@ -3,7 +3,9 @@
   flex-direction: column;
   align-items: center;
   padding: 0 2rem 25px 2rem;
-  min-width: 100%;
+  width: 90%;
+  justify-self: center;
+  max-width: 900px;
   min-height: 0;
   color: #292929;
   background: #f9f9f9;
@@ -57,35 +59,56 @@
   min-width: 0;
   width: 100%;
   justify-content: flex-start;
+  box-shadow: inset 0 -1px 0 0 #e0e2e6;
   margin-bottom: 2rem;
-  border-bottom: 1px solid #e0e2e6;
   overflow-x: auto;
   scrollbar-width: none;
 }
-
-.sub-headers div {
-  position: relative;
+.sub-headers button {
+position: relative;
   margin: 0 16px;
-  padding: 10px;
+  padding: 10px 10px;
   cursor: pointer;
   flex-shrink: 0;
+  background: none;
+  border: none;
 }
 
-.sub-headers div:first-child {
+.sub-headers button:first-child {
   margin-left: 0;
 }
 
-.sub-headers div:last-child {
+.sub-headers button:last-child {
   margin-right: 0;
 }
 
-.sub-headers div.active {
-  border-bottom: 2px solid #0c8603;
+.sub-headers button::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #156d12;
+  transform: scaleX(0);
+  z-index: 1;
+  transition: transform 0.2s ease;
 }
 
-.active-subtab {
-  font-size: 15px;
+.sub-headers button span {
+  color: #6b6b6b;
+  font-size: 16px;
 }
+
+.sub-headers button.active span, .sub-headers button:hover span{
+  color: #292929;
+}
+
+.sub-headers button.active::after {
+  transform: scaleX(1);
+}
+
+
 
 .tab-list {
   overflow-y: auto;
@@ -155,6 +178,7 @@
 
 @media screen and (max-width: 700px) {
   .container {
+    /* min-width: 100%; */
     padding: 0 1.7rem 1.7rem;
   }
 
@@ -165,5 +189,10 @@
   .sub-headers div {
     overflow-x: auto;
     margin: 0 10px;
+  }
+}
+@media screen and (max-width: 425px) {
+  .container {
+    min-width: 100%;
   }
 }

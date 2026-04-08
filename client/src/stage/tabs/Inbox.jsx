@@ -9,9 +9,9 @@ export const InboxView = () => {
               <span>Inbox</span>
             </div>
             <div className={tab["sub-headers"]}>
-              <div className={tab.active}>
-                <span className={tab["active-subtab"]}>All</span>
-              </div>
+              <button className={tab.active}>
+                <span>All</span>
+              </button>
             </div>
           </div>
           <div className={tab["tab-list"]}>

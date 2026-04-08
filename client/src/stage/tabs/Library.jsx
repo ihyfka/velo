@@ -38,19 +38,17 @@ export function LibraryView() {
               <span>My Library</span>
               <button>New List</button>
             </div>
-            <div className={tabstyle["sub-headers"]}>
-              {subtabs.map((tab) => (
-                <div
-                  key={tab.id}
-                  className={libTab === tab.id ? tabstyle.active : ""}
-                  onClick={() => setLibTab(tab.id)}
-                >
-                  <span className={tabstyle["active-subtab"]}>
-                    {tab.label}
-                  </span>
-                </div>
-              ))}
-            </div>
+              <div className={tabstyle["sub-headers"]}>
+                {subtabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    className={libTab === tab.id ? tabstyle.active : ""}
+                    onClick={() => setLibTab(tab.id)}
+                  >
+                    <span>{tab.label}</span>
+                  </button>
+                ))}
+              </div>
           </div>
           <div className={tabstyle["tab-list"]}>{renderTab()}</div>
         </div>
