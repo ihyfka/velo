@@ -27,7 +27,7 @@ export const CreateArticle = () => {
       content: "",
     };
   });
-  const [status, setStatus] = useState({ state: "idle", message: "" }); //idle, loading, error
+  const [status, setStatus] = useState({ state: "idle", message: "" }); /* idle, loading, error */
   const [saveStatus, setSaveStatus] = useState("idle");
 
   useEffect(() => {
@@ -104,6 +104,19 @@ export const CreateArticle = () => {
       content: article.content,
     };
 
+    if (article.thumbnail) {
+      try {
+        const url = new URL(article.thumbnail);
+        if (!["http:", "https:"].includes(url.protocol)) {
+          return setStatus({
+            state: "error",
+            message: "Invalid thumbnail protocol (must be Http/Https).",
+          });
+        }
+      } catch (e) {
+        return setStatus({ state: "error", message: "Invalid thumbnail url." });
+      }
+    }
     if (article.title.trim().length < 5) {
       return setStatus({ state: "error", message: "Title is too short." });
     }
@@ -129,7 +142,7 @@ export const CreateArticle = () => {
       setSaveStatus("idle");
 
       setStatus({ status: "success", message: "Published successfully!" });
-      setTimeout(() => {
+       return setTimeout(() => {
         // e.g., router.push(`/articles/${data.data[0].slug}`);
         console.log("navigate to feed.");
         setStatus({ state: "idle", message: "" });
