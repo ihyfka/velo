@@ -12,13 +12,13 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   --zeroth-family: velo-default, sans-serif;
-  --primary-family: Vollkorn, serif;
-  --secondary-family: "Google Sans Flex", sans-serif;
+  --primary-family: "velo-alt-1", serif;
+  --secondary-family: "velo-alt-2", sans-serif;
   --tertiary-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   
   color-scheme: light dark;
   --p-white: #fff;
 
   text-rendering: optimizeLegibility;
-  
 }
+

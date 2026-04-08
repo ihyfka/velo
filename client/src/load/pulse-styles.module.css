@@ -1,0 +1,75 @@
+.skeleton-pulse {
+  animation: pulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  border-radius: 5px;
+}
+
+.skeleton-wrapper {
+  width: 60%;
+  justify-self: center;
+  height: auto;
+  max-width: 700px;
+  padding: 20px;
+}
+
+.skeleton-title {
+  margin-top: 2rem;
+  height: 35px;
+  width: 60%;
+  margin-bottom: 16px;
+}
+
+.skeleton-subtitle {
+  height: 25px;
+  width: 80%;
+  margin-bottom: 16px;
+}
+
+.skeleton-author {
+  height: 25px;
+  width: 30%;
+  margin-bottom: 32px;
+}
+
+.skeleton-image {
+  height: 12rem;
+  width: 100%;
+  margin-bottom: 3rem;
+}
+
+.skeleton-block {
+  margin-bottom: 3rem;
+}
+
+.skeleton-text {
+  height: 16px;
+  margin-bottom: 10px;
+  width: 100%;
+}
+
+.skeleton-text.short {
+  width: 85%;
+}
+
+@keyframes pulse {
+  0% {
+    background: #11182710;
+  }
+
+  33% {
+    background: #11182730;
+  }
+
+  67% {
+    background: #11182710;
+  }
+
+  100% {
+    background: #11182710;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .skeleton-wrapper {
+    width: 85%;
+  }
+}

@@ -11,7 +11,7 @@ function App() {
   return (
     <Routes>
       <Route path="*" element={<ContentFeed />} />
-      <Route path="/editor.new" element={<CreateArticle />} />
+      <Route path="/editor/create-new-article" element={<CreateArticle />} />
     </Routes>
   );
 }

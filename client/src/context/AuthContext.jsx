@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { base_url } from "@/config/extUrl";
 
 export const AuthContext = createContext({});
 
@@ -10,6 +11,7 @@ export function AuthProvider({ children }) {
   /* init */
   useEffect(() => {
     const checkIsOnline = () => {
+      console.log("just came online now")
       init();
       setIsOnline(true);
     };
@@ -25,11 +27,12 @@ export function AuthProvider({ children }) {
         return;
       }
       try {
-        const res = await fetch("/server/user", {
+        const res = await fetch(`${base_url}/server/user`, {
           credentials: "include",
         });
         if (!res.ok) {
-          setUser(null); //504 for temp offline
+          console.log("currently offline")
+          //setUser(null); // 504 for temp offline
         } else {
           const data = await res.json();
           setUser(data.user);

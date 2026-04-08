@@ -1,5 +1,6 @@
 import editor from "./writer-styles.module.css";
 import { Load } from "@/load/Loading";
+import { base_url } from "@/config/extUrl";
 import { useState, useEffect, useMemo, useRef } from "react";
 import SimpleMdeEditor from "react-simplemde-editor";
 import ReactMarkdown from "react-markdown";
@@ -128,7 +129,7 @@ export const CreateArticle = () => {
     }
 
     try {
-      const res = await fetch("/server/publish-new-article", {
+      const res = await fetch(`${base_url}/server/publish-new-article`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

@@ -4,13 +4,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
-      "@server": path.resolve(__dirname, "../server/src"),
     },
   },
   server: {
@@ -21,10 +19,9 @@ export default defineConfig({
       },
     },
   },
-
-  // css: {
-  //   modules: {
-  //     generateScopedName: "_[hash:base64:5]",
-  //   },
-  // },
+  css: {
+    modules: {
+      generateScopedName: "[hash:base64:7]_",
+    },
+  },
 });

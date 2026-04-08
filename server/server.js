@@ -431,7 +431,6 @@ app.get("/server/api/feed", async (req, res) => {
 });
 
 
-
 /* getting mock articles */
 // app.get("/server/api/news", async (req, res) => {
 //   try {

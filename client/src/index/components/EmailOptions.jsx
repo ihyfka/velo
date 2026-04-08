@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { base_url } from "@/config/extUrl";
 import { useAuth } from "@/context/AuthContext";
 import indexstyle from "../index-styles.module.css";
 
@@ -19,7 +20,7 @@ export const SignUpWithEmail = ({
     setLoadingVerify(true);
 
     try {
-      const res = await fetch("/server/auth/isnewUser/send-otp", {
+      const res = await fetch(`${base_url}/server/auth/isnewUser/send-otp`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -131,7 +132,7 @@ export const SignInWithEmail = ({
     setLoadingVerify(true);
 
     try {
-      const res = await fetch("/server/auth/sign-in/verify", {
+      const res = await fetch(`${base_url}/server/auth/sign-in/verify`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -248,7 +249,7 @@ export const VerifyEmailOTP = ({
     if (!/^\d{6}$/.test(token)) return setLoadingVerify(false);
 
     try {
-      const res = await fetch("/server/auth/verify-otp", {
+      const res = await fetch(`${base_url}/server/auth/verify-otp`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
