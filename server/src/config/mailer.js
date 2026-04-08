@@ -4,9 +4,10 @@ import nodemailer from "nodemailer";
 
 const transporter = nodemailer.createTransport({
   host: "smtp.gmail.com",
-  port: 465,
+  port: 587,
+  secure: false,
+  requireTLS: true,
   family: 4,
-  secure: true,
   auth: {
     user: process.env.STMP_USER,
     pass: process.env.STMP_PASS,
