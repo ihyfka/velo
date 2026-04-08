@@ -299,11 +299,18 @@ app.post("/server/auth/sign-in/verify", requestLimiter, async (req, res) => {
     await requestOtp(email);
     res.status(200).json({
       success: true,
-      message: "Otp sent",
+      message: "Mail sent",
     });
   } catch (err) {
     console.error("OTP send failed:", err);
     res.status(500).json({ success: false, message: "Sign in failed." });
+
+    console.error("Stack Trace:", error.stack); // This tells you exactly which line of code broke
+
+    // Sometimes APIs (like Supabase or Resend) hide details inside a 'response' object
+    if (err.response) {
+      console.error("API Response Data:", err.response.data);
+    }
   }
 });
 
