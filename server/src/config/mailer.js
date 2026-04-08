@@ -23,7 +23,7 @@ const transporter = nodemailer.createTransport({
 export const sendEmail = async (to, subject, content, isHtml = false) => {
   try {
     const mailOptions = {
-      from: `"Velo" <${process.env.MAIL_USERNAME}>`,
+      from: `"Velo" <${process.env.STMP_USER}>`,
       to,
       subject,
       [isHtml ? "html" : "text"]: content,
