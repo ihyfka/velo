@@ -109,6 +109,7 @@ const requestOtp = async (email, fullName) => {
     );
   } catch (error) {
     console.error(error);
+    throw error;
   }
 };
 
