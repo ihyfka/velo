@@ -31,8 +31,7 @@ export function AuthProvider({ children }) {
           credentials: "include",
         });
         if (!res.ok) {
-          console.log("currently offline")
-          //setUser(null); // 504 for temp offline
+          setUser(null); // 504 for temp offline
         } else {
           const data = await res.json();
           setUser(data.user);
