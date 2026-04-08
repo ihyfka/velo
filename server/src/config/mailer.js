@@ -3,7 +3,10 @@ dotenv.config();
 import nodemailer from "nodemailer";
 
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  host: "stmp.gmail.com",
+  port: 465,
+  family: 4,
+  secure: true,
   auth: {
     user: process.env.STMP_USER,
     pass: process.env.STMP_PASS,
