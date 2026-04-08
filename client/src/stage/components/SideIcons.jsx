@@ -1,11 +1,9 @@
-//sub color:#494c4e;
-
 const HomeIcon = () => {
   return (
     <>
       <svg width="25" height="25" viewBox="0 0 1024 1024">
         <path
-          stroke="#fff"
+          stroke="#fff" /* sub color:#494c4e; */
           strokeWidth="1"
           fill="#6b6b6b"
           d="M512 128 128 447.936V896h255.936V640H640v256h255.936V447.936z"

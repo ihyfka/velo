@@ -1,9 +1,7 @@
 import dash from "../dash-styles.module.css";
+import { useNavigate } from "react-router-dom";
 const NavUtil = () => {
-  const startEditor = async (userId) => {
-    const editorUrl = "/editor.new";
-    window.open(editorUrl);
-  };
+  const navigate = useNavigate();
   return (
     <>
       {
@@ -19,7 +17,7 @@ const NavUtil = () => {
             />
           </div>
           <div
-            onClick={startEditor}
+            onClick={async () => navigate("/editor/create-new-article")}
             title="write"
             className={dash["start-writing"]}
           >
@@ -102,14 +100,13 @@ const PubUtil = ({ edit, publish, selectPanel }) => {
           </button>
         )}
 
-        <div onClick={edit} title={selectPanel ? "Edit" : "Preview"} style={{ margin: "0" }}>
+        <div
+          onClick={edit}
+          title={selectPanel ? "Edit" : "Preview"}
+          style={{ margin: "0" }}
+        >
           {selectPanel ? (
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-            >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
               <path
                 d="M9 5H7C5.89543 5 5 5.89543 5 7V19C5 20.1046 5.89543 21 7 21H9M15 5H17C18.1046 5 19 5.89543 19 7V9"
                 stroke="#fff"
@@ -169,7 +166,11 @@ const PubUtil = ({ edit, publish, selectPanel }) => {
         </div>
 
         {/* {panel === "publish" && ( */}
-        <button className={dash["pub-btn"]} onClick={publish}>
+        <button
+          className={dash["pub-btn"]}
+          onClick={publish}
+          disabled={status.state === "loading"}
+        >
           <svg width="20" height="20" viewBox="0 0 24 24">
             <path
               fill="#fff"
@@ -180,7 +181,9 @@ const PubUtil = ({ edit, publish, selectPanel }) => {
               d="M10.5 16.5c-.42 0-.82-.176-1.094-.484l-2.963-2.97c-.274-.26-.443-.653-.443-1.06 0-.405.17-.798.462-1.078.482-.513 1.557-.55 2.113.037l1.925 1.93 4.943-4.958c.52-.55 1.575-.57 2.132.02.256.242.425.634.425 1.04 0 .402-.164.79-.45 1.068l-5.993 6.012c-.238.267-.637.443-1.057.443z"
             />
           </svg>
-          <span>Publish</span>
+          <span>
+            {status.state === "loading" ? "Publishing..." : "Publish"}
+          </span>
         </button>
         {/* )} */}
       </div>

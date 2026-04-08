@@ -1,1 +1,5 @@
-export const Toss = () => <div style={{color: "#000"}}>Helo</div>;
+export const Toss = () => (
+  <div style={{ color: "#000", justifySelf: "center", alignItems: "center" }}>
+    invalid page
+  </div>
+);

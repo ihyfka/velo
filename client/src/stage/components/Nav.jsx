@@ -1,27 +1,27 @@
 import dash from "../dash-styles.module.css";
-import img from "@/assets/images/IMG_20230419_114440_812_167.jpg";
+import img from "@/assets/images/default-avatar.jpg";
 import { MenuIcon, NavUtil, PubUtil } from "./NavIcons";
 import { useNavigate } from "react-router-dom";
 
 export const Nav = ({
   showSideBar,
-  styles,
+  hamburger,
   showUtil = true,
   showPubOption = false,
   edit,
-  // preview,
-  // publish,
+  publish,
   selectPanel,
 }) => {
   const navigate = useNavigate();
 
   return (
     <div className={dash.nav}>
-      <div onClick={showSideBar} style={styles}>
+      <div onClick={showSideBar} style={hamburger}>
         <MenuIcon />
       </div>
       <div className={dash["site-name"]}>
         <img
+          onClick={() => navigate("/feed")}
           src="/data-driven-high-resolution-logo-transparent.png"
           alt="site_logo"
         />
@@ -29,15 +29,12 @@ export const Nav = ({
 
       {showUtil && <NavUtil />}
       {showPubOption && (
-        <PubUtil
-          edit={edit}
-          selectPanel={selectPanel}
-        />
+        <PubUtil edit={edit} selectPanel={selectPanel} publish={publish} />
       )}
 
       <div
         onClick={() => {
-          navigate("/me/profile")
+          navigate("/profile");
         }}
         className={dash.pfp}
         title="profile"
