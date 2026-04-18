@@ -7,7 +7,6 @@ import { sendEmail } from "./src/config/mailer.js";
 import { requestLimiter } from "./src/middleware/requestLimiter.js";
 import { JWKS } from "./src/config/jose.js";
 import cors from "cors";
-import axios from "axios";
 import bcrypt from "bcrypt";
 import DOMPurify from "isomorphic-dompurify";
 import slugify from "slugify";
@@ -27,6 +26,7 @@ app.use(
     ],
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization"],
   }),
 );
 app.set("trust proxy", 1);
@@ -74,39 +74,19 @@ const requestOtp = async (email, fullName) => {
   if (error) throw new Error(`Otp save error.`);
 
   // send otp to user via email
+  const firstName = fullName?.match(/^([^\s]+)/)?.[1] || fullName || "";
   try {
-    await sendEmail(
-      email,
-      "Verify your email",
-      `<div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 40px 20px; color: #333;">
-        <div style="max-width: 700px; margin: 0 auto; width: 100%; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 7px rgba(0,0,0,0.07);">
-          <div style="padding: 30px; text-align: left;">
-            <h3 style="margin-top: 0; font-size: 18px; color: #1f2937;">
-              Hello,
-            </h3>
-            <p style="font-size: 16px; line-height: 1.6; color: #4b5563;">
-              Please enter the verification code below to complete your secure
-              login.
-            </p>
-
-            <div style="text-align: left; margin: 20px 0;">
-              <span style="display: inline-block; background-color: #f3f4f6; padding: 15px 20px; font-size: 18px; font-weight: bold; letter-spacing: 5px; color: #111827; border-radius: 8px;">
-                ${otp}
-              </span>
-            </div>
-
-            <p style="font-size: 16px; line-height: 1.6; color: #4b5563;">
-              Your code is valid for <strong>7 minutes</strong>. If you didn't
-              request it, ignore it.
-            </p>
-            <p style="margin-top: 30px; padding-top: 15px; border-top: 1px solid #4b556350; text-align: left; font-size: 13x; line-height: 1.6; color: #4b5563;">
-              &#169; Velo 2026. All rights reserved.
-            </p>
-          </div>
-        </div>
-      </div>`,
-      true,
-    );
+    await sendEmail({
+      email: email,
+      subject: "Verify your email",
+      templateId: process.env.SP_STEMP_ID,
+      variables: {
+        name: firstName,
+        code: otp,
+        unsubscribe_url: "All rights reserved",
+      },
+    });
+    res.status(200).json({ message: "Email sent successfully" });
   } catch (error) {
     console.error(error);
     throw error;
@@ -161,6 +141,7 @@ const verifyOtp = async (email, userOtpInput, fullName) => {
         email,
         full_name: fullName,
         username: userName,
+        bio: bio,
       });
 
     if (profileError) {
@@ -256,10 +237,10 @@ app.post("/server/auth/verify-otp", async (req, res) => {
       success: true,
       user: {
         id: verifyRes.session.user.id,
-        email: verifyRes.session.user.email,
-        created_at: verifyRes.session.user.created_at,
-        full_name: verifyRes.session.user.user_metadata.full_name,
-        user_name: verifyRes.session.user.user_metadata.username,
+        // email: verifyRes.session.user.email,
+        // created_at: verifyRes.session.user.created_at,
+        verify_name: verifyRes.session.user.user_metadata.full_name,
+        // user_name: verifyRes.session.user.user_metadata.username,
       },
     });
   } catch (err) {
@@ -303,14 +284,10 @@ app.post("/server/auth/sign-in/verify", requestLimiter, async (req, res) => {
     });
   } catch (err) {
     console.error("OTP send failed:", err);
-    res.status(500).json({ success: false, message: "Sign in failed." });
-
-    console.error("Stack Trace:", error.stack); // This tells you exactly which line of code broke
-
-    // Sometimes APIs (like Supabase or Resend) hide details inside a 'response' object
     if (err.response) {
-      console.error("API Response Data:", err.response.data);
+      console.error("Api response:", err.response.data);
     }
+    res.status(500).json({ success: false, message: "Sign in failed." });
   }
 });
 
@@ -404,19 +381,15 @@ app.get("/server/api/feed", async (req, res) => {
     return res
       .status(401)
       .json({ error: "Unauthorized: Invalid or missing token" });
-  } 
-  const sbScopedClient = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_ANON_KEY,
-    {
-      global: {
-        headers: { Authorization: `Bearer ${token}` },
-      },
+  }
+  const scopedClient = createClient(process.env.SB_URL, process.env.SB_AK, {
+    global: {
+      headers: { Authorization: `Bearer ${token}` },
     },
-  );
+  });
 
   try {
-    const { data: article, error } = await sbScopedClient
+    const { data: feed, error } = await scopedClient
       .from("articles")
       .select(
         `id, title, subtitle, slug, thumbnail_url, created_at, author:public_profiles!author_id (
@@ -432,29 +405,49 @@ app.get("/server/api/feed", async (req, res) => {
       console.error("feed", error.message);
       return res.status(404).json({ error: "Feed fetch error." });
     }
-    return res.status(200).json(article);
+    return res.status(200).json(feed);
   } catch (error) {
     return res.status(500).json({ error: "Failed to fetch feed." });
   }
 });
 
+app.get("/server/article/:slug", async (req, res) => {
+  const token = req.cookies.access_token;
+  if (!token || token === "undefined" || token === "null") {
+    return res
+      .status(401)
+      .json({ error: "Unauthorized: Invalid or missing token" });
+  }
+  const scopedClient = createClient(process.env.SB_URL, process.env.SB_AK, {
+    global: {
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  });
 
-/* getting mock articles */
-// app.get("/server/api/news", async (req, res) => {
-//   try {
-//     const apiResponse = await axios.get(process.env.ARTICLE_DATA_URL, {});
-//     res.json(apiResponse.data);
-//   } catch (error) {
-//     if (error.response) {
-//       res.status(error.response.status).json({
-//         error: error.response.data,
-//         message: error.response.status,
-//       });
-//     } else {
-//       res.status(500).json({ message: "Internal server error" });
-//     }
-//   }
-// });
+  try {
+    const { slug } = req.params;
+    const { data: article, error } = await scopedClient
+      .from("articles")
+      .select(
+        `id, title, subtitle, content, slug, thumbnail_url, created_at, author:public_profiles!author_id (
+        id,
+        full_name,
+        username,
+        avatar_url
+      )`,
+      )
+      .eq("slug", slug)
+      .single();
+
+    if (error) {
+      console.error("article", error.message);
+      return res.status(404).json({ error: "fetch error." });
+    }
+    return res.status(200).json(article);
+  } catch (error) {
+    return res.status(500).json({ error: "Something went wrong" });
+  }
+});
 
 /* init */
 app.get("/server/user", async (req, res) => {
@@ -471,10 +464,10 @@ app.get("/server/user", async (req, res) => {
         success: true,
         user: {
           id: verifiedUser.sub,
-          email: verifiedUser.email,
-          created_at: verifiedUser.created_at,
-          full_name: verifiedUser.user_metadata?.full_name,
-          user_name: verifiedUser.user_metadata?.username,
+          // email: verifiedUser.email,
+          name: verifiedUser.user_metadata?.full_name,
+          bio: verifiedUser.bio,
+          // user_name: verifiedUser.user_metadata?.username,
         },
       });
     } catch (error) {
@@ -485,7 +478,8 @@ app.get("/server/user", async (req, res) => {
         error?.code === "ERR_JWKS_NO_RESPONSE" ||
         error?.message?.toLowerCase().includes("timeout")
       ) {
-        return res.status(504).json({ error: "Temp auth unavailable" });
+        console.log("temp auth unavailable");
+        // return res.status(504).json({ error: "Temp auth unavailable" });
       }
 
       if (error.name === "ERR_JWT_EXPIRED") {
@@ -495,7 +489,6 @@ app.get("/server/user", async (req, res) => {
       }
     }
   }
-
   if (refreshToken) {
     const { data, error } = await supabaseClient.auth.refreshSession({
       refresh_token: refreshToken,
@@ -526,7 +519,6 @@ app.get("/server/user", async (req, res) => {
       sameSite: "lax",
       maxAge: 1000 * 60 * 15,
     });
-
     res.cookie("refresh_token", data.session.refresh_token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -536,14 +528,42 @@ app.get("/server/user", async (req, res) => {
     return res.status(200).json({
       user: {
         id: data.session.user.sub,
-        email: data.session.user.email,
-        full_name: data.session.user.user_metadata?.full_name,
-        user_name: data.session.user.user_metadata?.username,
+        // email: data.session.user.email,
+        iiendpoint_name: data.session.user.user_metadata?.full_name,
+        // user_name: data.session.user.user_metadata?.username,
       },
     });
   }
+
   res.clearCookie("access_token");
   return res.status(401).json({ user: null });
+});
+
+/* profile */
+app.get("/server/profile/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { data: profile, error } = await supabaseClient
+      .from("profiles")
+      .select(
+        `bio, author:public_profiles!author_id (
+        id,
+        full_name,
+        username,
+        avatar_url
+      )`,
+      )
+      .eq("id")
+      .single();
+
+    if (error) {
+      console.error("profile", error.message);
+      return res.status(404).json({ error: "fetch error." });
+    }
+    return res.status(200).json(profile);
+  } catch (error) {
+    return res.status(500).json({ error: "Something went wrong" });
+  }
 });
 
 /* log-out */
