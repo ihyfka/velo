@@ -3,7 +3,7 @@ dotenv.config();
 import crypto from "node:crypto";
 
 export const generateDetPassword = (email) => {
-  const secret = process.env.SUPABASE_SECRET;
+  const secret = process.env.SB_SK;
   return crypto
     .createHmac("sha256", secret)
     .update(email.toLowerCase())
