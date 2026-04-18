@@ -11,8 +11,7 @@ export function AuthProvider({ children }) {
   /* init */
   useEffect(() => {
     const checkIsOnline = () => {
-      console.log("just came online now")
-      init();
+      init((true));
       setIsOnline(true);
     };
     const checkIsOffline = () => {
@@ -21,17 +20,23 @@ export function AuthProvider({ children }) {
     window.addEventListener("online", checkIsOnline);
     window.addEventListener("offline", checkIsOffline);
 
-    const init = async () => {
+    const init = async (bgCheck = false) => {
       if (!navigator.onLine) {
-        setIsLoading(true);
+        setIsLoading(false);
         return;
       }
+      if (!bgCheck) setIsLoading(true);
+      
       try {
-        const res = await fetch(`${base_url}/server/user`, {
+        const res = await fetch(`/server/user`, {
           credentials: "include",
         });
         if (!res.ok) {
-          setUser(null); // 504 for temp offline
+          if (res.status === 401) {
+            setUser(null);
+          } else {
+            alert("you are temporarily offline"); /* 504 for temp offline */
+          }
         } else {
           const data = await res.json();
           setUser(data.user);
