@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useAuth } from "./AuthContext";
+import { base_url } from "@/config/baseUrl.js";
 
 export const ProfileContext = createContext({});
 
@@ -9,9 +10,9 @@ export function ProfileProvider({ children }) {
 
   useEffect(() => {
     if (!user) return;
-    
+
     const fetchProfile = async () => {
-      const res = await fetch(`/server/profile/${user.id}`, {
+      const res = await fetch(`${base_url}/server/profile/${user.id}`, {
         credentials: "include",
       });
       const data = await res.json();
@@ -29,4 +30,4 @@ export function ProfileProvider({ children }) {
 }
 
 export const useProfile = () => useContext(ProfileContext);
-export const articles = () => {}
+export const articles = () => {};

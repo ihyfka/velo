@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { base_url } from "@/config/extUrl";
+import { base_url } from "@/config/baseUrl.js";
 
 export const AuthContext = createContext({});
 
@@ -11,7 +11,7 @@ export function AuthProvider({ children }) {
   /* init */
   useEffect(() => {
     const checkIsOnline = () => {
-      init((true));
+      init(true);
       setIsOnline(true);
     };
     const checkIsOffline = () => {
@@ -26,9 +26,9 @@ export function AuthProvider({ children }) {
         return;
       }
       if (!bgCheck) setIsLoading(true);
-      
+
       try {
-        const res = await fetch(`/server/user`, {
+        const res = await fetch(`${base_url}/server/user`, {
           credentials: "include",
         });
         if (!res.ok) {
