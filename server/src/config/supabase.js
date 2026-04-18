@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 
 export const supabaseAdmin = createClient(
   process.env.SB_URL,
-  process.env.SB_AK,
+  process.env.SB_SRK,
 );
 
 export const supabaseClient = createClient(
