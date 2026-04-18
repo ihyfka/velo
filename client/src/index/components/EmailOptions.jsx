@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { base_url } from "@/config/extUrl";
+import { base_url } from "@/config/baseUrl.js";
 import { useAuth } from "@/context/AuthContext";
 import indexstyle from "../index-styles.module.css";
 
@@ -155,9 +155,9 @@ export const SignInWithEmail = ({
     } catch (err) {
       if (err.status === 404) {
         setError("No user found. Please sign up first.");
-      } else if(err.status === 429) {
+      } else if (err.status === 429) {
         setError("Too many tries. Wait a bit.");
-      }else {
+      } else {
         setError("An error occurred. Try again.");
       }
     } finally {
