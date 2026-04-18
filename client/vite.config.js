@@ -11,6 +11,9 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    sourcemap: false,
+  },
   server: {
     proxy: {
       "/server": {
@@ -21,7 +24,7 @@ export default defineConfig({
   },
   css: {
     modules: {
-      generateScopedName: "[hash:base64:7]_",
+      generateScopedName: "[hash:base64:7]",
     },
   },
 });
