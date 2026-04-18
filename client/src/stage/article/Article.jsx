@@ -1,13 +1,12 @@
 import { Fragment, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { base_url } from "../../config/extUrl";
+import { base_url } from "@/config/baseUrl.js";
 import { ShimmerFeed } from "@/load/Loading";
 import pfp from "@/assets/images/default-avatar.jpg";
 import tbimg from "@/assets/images/default-thumbnail.png";
 import { MobileAd } from "../components/AdSpace";
 import { useNavigate } from "react-router-dom";
 import article from "./article-styles.module.css";
-
 async function getArticleFeed() {
   const res = await fetch(`${base_url}/server/api/feed`, {
     credentials: "include",
@@ -178,7 +177,7 @@ export const Article = () => {
                 </div>
               </div>
             </div>
-            {(index + 1) % 2 === 0 && <MobileAd />}
+            {(index + 1) % 3 === 0 && <MobileAd />}
           </Fragment>
         ))
       ) : (

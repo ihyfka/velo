@@ -2,11 +2,16 @@ import writeup from "./writeup-styles.module.css";
 import pfp from "@/assets/images/default-avatar.jpg";
 import ReactMarkdown from "react-markdown";
 import { ShimmerArticle } from "@/load/Loading";
-import remarkGfm from "remark-gfm"; 
-import { supabaseClient } from "@/config/supabase.js";
+import remarkGfm from "remark-gfm";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { base_url } from "@/config/baseUrl.js";
 
+const getReadTime = (text) => {
+  if (!text) return 0;
+  const words = text.trim().split(/\s+/).length;
+  return Math.ceil(words / 200);
+};
 
 export const ArticleView = () => {
   const { slug } = useParams();
@@ -17,14 +22,14 @@ export const ArticleView = () => {
   } = useQuery({
     queryKey: ["article", slug],
     queryFn: async () => {
-      const { data: article, error } = await supabaseClient
-        .from("articles")
-        .select("*")
-        .eq("slug", slug)
-        .single();
-
-      if (error) throw error;
-      return article;
+      const res = await fetch(`${base_url}/server/article/${slug}`, {
+        credentials: "include",
+      });
+      if (!res.ok) {
+        throw new Error("Something went wrong");
+      }
+      const data = await res.json();
+      return data;
     },
     enabled: !!slug,
     staleTime: 1000 * 60 * 5,
@@ -48,6 +53,8 @@ export const ArticleView = () => {
       </div>
     );
 
+  const readTime = getReadTime(article?.content || "");
+
   return (
     <>
       <div className={writeup.container}>
@@ -62,7 +69,10 @@ export const ArticleView = () => {
           <div className={writeup.author}>
             <img src={pfp} alt="author_img" />
           </div>
-          <span className={writeup["author-name"]}>Obin</span>&bull;
+          <span className={writeup["author-name"]}>
+            {article?.author?.full_name || "Writer"}
+          </span>
+          &bull;
           <span className={writeup.pubDate}>
             {new Date(article?.created_at).toLocaleDateString("en-US", {
               month: "short",
@@ -70,6 +80,8 @@ export const ArticleView = () => {
               year: "numeric",
             })}
           </span>
+          &bull;
+          <span>{readTime} min Read</span>
         </div>
 
         <div className={writeup["actual-text"]}>
@@ -84,9 +96,7 @@ export const ArticleView = () => {
                     alt={props.alt || "image"}
                   />
                   {props.alt && (
-                    <span className={writeup["img-caption"]}>
-                      {props.alt}
-                    </span>
+                    <span className={writeup["img-caption"]}>{props.alt}</span>
                   )}
                 </div>
               ),
@@ -96,7 +106,7 @@ export const ArticleView = () => {
                   return <div>{paragraph.children}</div>;
                 }
                 return <p>{paragraph.children}</p>;
-              }
+              },
             }}
           >
             {article?.content}
