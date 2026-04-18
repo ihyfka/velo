@@ -2,16 +2,19 @@ import { useState } from "react";
 import styles from "./profile.module.css";
 import { Header } from "./Header";
 import { Tabs } from "./Tabs";
-import { ProfileCard } from "./ProfileCard.jsx";
+import { ProfileCard } from "./ProfileCard";
 
-import { user, articles } from "./Mock.js";
+import { articles } from "./Mock.js";
+import { useProfile } from "@/context/ProfileContext";
 
 export const ProfilePage = () => {
   const [activeTab, setActiveTab] = useState("popular");
+  const prf = useProfile();
+  console.log(prf)
 
   return (
     <div className={styles["profile-container"]}>
-      <Header user={user} />
+      <Header />
 
       <Tabs activeTab={activeTab} setActiveTab={setActiveTab} />
 
@@ -22,8 +25,8 @@ export const ProfilePage = () => {
             No articles here yet.
           </div>
         ) : (
-          articles[activeTab].map((article) => (
-            <ProfileCard key={article.id} article={article} />
+          articles[activeTab].map((work) => (
+            <ProfileCard key={work.id} work={work} />
           ))
         )}
       </section>
