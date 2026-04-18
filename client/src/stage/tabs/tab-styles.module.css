@@ -117,7 +117,8 @@ position: relative;
 .tab-list div {
   align-items: center;
   margin-bottom: 1.5%;
-  padding: 10px;
+  padding: 10px 16px;
+  border-radius: 10px;
   background: #11182707;
 }
 
