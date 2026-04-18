@@ -39,7 +39,7 @@
 
 .details {
   display: flex;
-  margin: 3% 0 4rem;
+  margin: 3% 0 3rem;
   padding-bottom: 2rem;
   align-items: center;
   border-bottom: 1px solid #e0e2e6;
@@ -71,14 +71,17 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 30rem;
-  margin-bottom: 3rem;
+  aspect-ratio: 4/3;
+  max-height: 35rem;
+  margin: 1rem 0 3rem;
+  overflow: hidden;
 }
 
 .dispImg {
-  object-fit: cover;
-  height: 100%;
   width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
 .img-caption {
@@ -95,7 +98,7 @@
 }
 
 .actual-text :is(h1, h2, h3, h4, h5, h6) {
-  margin-bottom: 16px;
+  margin: 16px 0 10px;
   font-weight: 600;
 }
 
@@ -167,15 +170,45 @@
   }
 
   .image {
-    max-height: 13rem;
+    max-height: 18rem;
   }
 
   .actual-text {
-    font-size: 18px;
+    font-size: 17px;
     line-height: 1.7rem;
   }
 
+.actual-text :is(h1, h2, h3, h4, h5, h6) {
+  margin: 16px 0 10px;
+  font-weight: 600;
+}
+
+.actual-text h1 {
+  font-size: 20px;
+}
+
+.actual-text h2 {
+  font-size: 16px;
+}
+
+.actual-text h3 {
+  font-size: 20px;
+}
+
+.actual-text h4 {
+  font-size: 18px;
+}
+
+.actual-text h5 {
+  font-size: 15px;
+}
+
+.actual-text h6 {
+  font-size: 13px;
+}
+
   .actual-text p {
+    font-size: inherit;
     margin-bottom: 1.5rem;
   }
 }
