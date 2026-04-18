@@ -1,6 +1,6 @@
 import editor from "./writer-styles.module.css";
 import { Load } from "@/load/Loading";
-import { base_url } from "@/config/extUrl";
+import { base_url } from "@/config/baseUrl";
 import { useState, useEffect, useMemo, useRef } from "react";
 import SimpleMdeEditor from "react-simplemde-editor";
 import ReactMarkdown from "react-markdown";
