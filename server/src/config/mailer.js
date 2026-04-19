@@ -36,7 +36,7 @@ export const sendEmail = async ({
 }) => {
   try {
     const token = await getAccessToken();
-    const res = await fetch(SP_URL, {
+    const res = await fetch(process.env.SP_URL, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
