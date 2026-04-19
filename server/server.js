@@ -86,7 +86,6 @@ const requestOtp = async (email, fullName) => {
         unsubscribe_url: "All rights reserved",
       },
     });
-    res.status(200).json({ message: "Email sent successfully" });
   } catch (error) {
     console.error(error);
     throw error;
@@ -197,7 +196,7 @@ app.post(
       await requestOtp(email, fullName);
       res.status(200).json({
         success: true,
-        message: "Otp sent",
+        message: "Mail sent",
       });
     } catch (err) {
       console.error("OTP send failed:", err);
