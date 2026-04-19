@@ -217,18 +217,19 @@ app.post("/server/auth/verify-otp", async (req, res) => {
     }
 
     const verifyRes = await verifyOtp(email, userOtpInput, fullName);
+    console.log("verifyRes:", verifyRes);
 
     res.cookie("access_token", verifyRes.session.access_token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      secure: true,
+      sameSite: "none",
       maxAge: 1000 * 60 * 15,
     });
 
     res.cookie("refresh_token", verifyRes.session.refresh_token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      secure: true,
+      sameSite: "none",
       maxAge: 1000 * 60 * 60 * 24 * 20,
     });
 
@@ -514,14 +515,14 @@ app.get("/server/user", async (req, res) => {
 
     res.cookie("access_token", data.session.access_token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      secure: true,
+      sameSite: "none",
       maxAge: 1000 * 60 * 15,
     });
     res.cookie("refresh_token", data.session.refresh_token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      secure: true,
+      sameSite: "none",
       maxAge: 1000 * 60 * 60 * 24 * 20,
     });
     return res.status(200).json({
@@ -589,13 +590,13 @@ app.post("/server/logout", async (req, res) => {
 
   res.clearCookie("access_token", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    secure: true,
+    sameSite: "none",
   });
   res.cookie("refresh_token", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    secure: true,
+    sameSite: "none",
   });
   return res
     .status(200)
