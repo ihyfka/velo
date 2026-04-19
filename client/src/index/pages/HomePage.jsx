@@ -113,7 +113,12 @@ export const HomePage = () => {
                     <VerifyEmailOTP
                       emailToVerify={sharedEmail}
                       nameToVerify={sharedName}
-                      onSuccess={() => navigate("/loading")}
+                      onSuccess={() => {
+                        navigate("/loading");
+                        setTimeout(() => {
+                          navigate("/feed", { replace: true });
+                        }, 800);
+                      }}
                       goBack={() => navigate("/signup")}
                     />
                   }
