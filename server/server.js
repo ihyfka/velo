@@ -602,6 +602,11 @@ app.post("/server/logout", async (req, res) => {
     .json({ message: "Logged out successfully", user: null });
 });
 
+/* Warming */
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok", timestamp: new Date() });
+});
+
 app.listen(PORT, () => {
   console.log(`Server is active: ${PORT}`);
 });
