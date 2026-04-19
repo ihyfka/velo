@@ -217,7 +217,6 @@ app.post("/server/auth/verify-otp", async (req, res) => {
     }
 
     const verifyRes = await verifyOtp(email, userOtpInput, fullName);
-    console.log("verifyRes:", verifyRes);
 
     res.cookie("access_token", verifyRes.session.access_token, {
       httpOnly: true,
