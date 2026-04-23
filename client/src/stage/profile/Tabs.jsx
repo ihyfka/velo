@@ -16,6 +16,13 @@ export const Tabs = ({ activeTab, setActiveTab }) => {
         >
           <span>Recent Works</span>
         </button>
+
+        <button
+          className={`${styles["tab-btn"]} ${activeTab === "drafts" ? styles.active : ""}`}
+          onClick={() => setActiveTab("drafts")}
+        >
+          <span>Drafts</span>
+        </button>
       </div>
     </div>
   );
