@@ -1,20 +1,20 @@
 import dotenv from "dotenv";
 dotenv.config();
-import { createClient } from "@supabase/supabase-js";
-import { supabaseAdmin, supabaseClient } from "./src/config/supabase.js";
-import { generateDetPassword, generateDetUsername } from "./src/utils/hash.js";
-import { sendEmail } from "./src/config/mailer.js";
-import { requestLimiter } from "./src/middleware/requestLimiter.js";
-import { JWKS } from "./src/config/jose.js";
 import cors from "cors";
-import bcrypt from "bcrypt";
+import { createClient } from "@supabase/supabase-js";
 import DOMPurify from "isomorphic-dompurify";
 import slugify from "slugify";
 import { nanoid } from "nanoid";
 import { jwtVerify } from "jose";
-import crypto from "node:crypto";
 import cookieParser from "cookie-parser";
 import express from "express";
+import { supabaseAdmin, supabaseClient } from "./src/config/supabase.js";
+import { verifyOtp } from "./src/utils/userVerify.js";
+import { requestOtp } from "./src/utils/reqOtp.js";
+import { requestLimiter } from "./src/middleware/requestLimiter.js";
+import { JWKS } from "./src/config/jose.js";
+import { generateDraftToken } from "./src/config/draftToken.js";
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 app.use(
@@ -33,147 +33,16 @@ app.set("trust proxy", 1);
 app.use(cookieParser(process.env.COOKIE_SIGN));
 app.use(express.json());
 
-// This catches the "invisible" errors that don't hit your try/catch
+/* This catches the "invisible" errors that don't hit your try/catch */
 process.on("unhandledRejection", (reason, promise) => {
   console.error("--- UNHANDLED REJECTION ---");
   console.error(reason);
 });
-
 process.on("uncaughtException", (err) => {
   console.error("--- UNCAUGHT EXCEPTION ---");
   console.error(err);
 });
-// Ends the catch of "invisible" errors that don't hit your try/catch
-
-/* create otp */
-const requestOtp = async (email, fullName) => {
-  const otp = crypto.randomInt(0, 1000000).toString().padStart(6, "0");
-  const saltRounds = 10;
-  const hashedOtp = await bcrypt.hash(otp, saltRounds);
-  const expiresAt = new Date(Date.now() + 7 * 60 * 1000);
-
-  // rate limiting check
-  const { data: existing } = await supabaseAdmin
-    .from("email_otps")
-    .select("expires_at")
-    .eq("email", email)
-    .maybeSingle();
-
-  if (
-    existing &&
-    new Date(existing.expires_at).getTime() - Date.now() > 4 * 60 * 1000
-  ) {
-    throw new Error("OTP recently sent. Please wait.");
-  }
-
-  const { error } = await supabaseAdmin.from("email_otps").upsert({
-    email,
-    otp: hashedOtp,
-    expires_at: expiresAt,
-  });
-  if (error) throw new Error(`Otp save error.`);
-
-  // send otp to user via email
-  const firstName = fullName?.match(/^([^\s]+)/)?.[1] || fullName || "";
-  try {
-    await sendEmail({
-      email: email,
-      subject: "Verify your email",
-      templateId: process.env.SP_STEMP_ID,
-      variables: {
-        name: firstName,
-        code: otp,
-        unsubscribe_url: "All rights reserved",
-      },
-    });
-  } catch (error) {
-    console.error(error);
-    throw error;
-  }
-};
-
-/* verify otp */
-const verifyOtp = async (email, userOtpInput, fullName) => {
-  try {
-  } catch {}
-  const { data, error } = await supabaseAdmin
-    .from("email_otps")
-    .select("otp, expires_at")
-    .eq("email", email)
-    .single();
-
-  if (error || !data) return { success: false, message: "OTP not found" };
-
-  if (new Date() > new Date(data.expires_at)) {
-    await supabaseAdmin.from("email_otps").delete().eq("email", email);
-    return res.status(401).json({
-      success: false,
-      message: "OTP expired",
-    });
-  }
-
-  const isValid = await bcrypt.compare(userOtpInput, data.otp);
-  if (!isValid) return;
-
-  const userPassword = generateDetPassword(email);
-  const userName = generateDetUsername(email);
-  const { data: authUser, error: authError } =
-    await supabaseAdmin.auth.admin.createUser({
-      email,
-      email_confirm: true,
-      password: userPassword,
-      user_metadata: {
-        full_name: fullName,
-        username: userName,
-      },
-    });
-
-  if (authError) {
-    if (!(authError.status === 422 && authError.code === "email_exists")) {
-      return { success: false, message: authError.message };
-    }
-  } else {
-    const { error: profileError } = await supabaseAdmin
-      .from("profiles")
-      .insert({
-        id: authUser.user.id,
-        email,
-        full_name: fullName,
-        username: userName,
-        bio: bio,
-      });
-
-    if (profileError) {
-      if (profileError.code === "23505") {
-        const retryUsername = generateDetUsername(email);
-        const { data, error } = await supabaseAdmin.from("profiles").insert({
-          id: authUser.user.id,
-          email,
-          full_name: fullName,
-          username: retryUsername,
-        });
-        if (error) return { success: false, message: profileError.message };
-        return { success: true, data: data };
-      }
-      return { success: false, message: "Failed to create user." };
-    }
-  }
-
-  /* cleanup */
-  await supabaseAdmin.from("email_otps").delete().eq("email", email);
-
-  /* session creation */
-  const { data: sessionData, error: sessionError } =
-    await supabaseClient.auth.signInWithPassword({
-      email: email,
-      password: userPassword,
-    });
-
-  if (sessionError) {
-    return { success: false, message: "Failed to generate session." };
-  }
-  return { success: true, session: sessionData.session };
-};
+/* Ends the catch of "invisible" errors that don't hit your try/catch */
 
 /* new user otp */
 app.post(
@@ -234,13 +103,7 @@ app.post("/server/auth/verify-otp", async (req, res) => {
 
     res.status(200).json({
       success: true,
-      user: {
-        id: verifyRes.session.user.id,
-        // email: verifyRes.session.user.email,
-        // created_at: verifyRes.session.user.created_at,
-        verify_name: verifyRes.session.user.user_metadata.full_name,
-        // user_name: verifyRes.session.user.user_metadata.username,
-      },
+      message: "Sign-in successful",
     });
   } catch (err) {
     console.error("OTP verification failed:", err);
@@ -290,8 +153,36 @@ app.post("/server/auth/sign-in/verify", requestLimiter, async (req, res) => {
   }
 });
 
-/* creating article */
-app.post("/server/publish-new-article", async (req, res) => {
+/* fetching drafts */
+app.post("", async (req, res) => {
+  try {
+    const authenticatedUserId = req.session.userId;
+    const token = await generateDraftToken(authenticatedUserId);
+
+    const scopedClient = createClient(process.env.SB_URL, process.env.SB_AK, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+
+    const { data: draft, error } = await scopedClient
+      .from("drafts")
+      .select("*")
+      .eq("draft_id", req.params.draftId)
+      .eq("author_id", authenticatedUserId)
+      .single();
+
+    if (error || !draft) {
+      return res.status(403).json({ error: "Unauthorized or draft not found" });
+    }
+
+    return res.status(200).json(draft);
+  } catch (err) {
+    console.error("Draft fetch error:", err);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+/* pushing to drafts */
+app.post("/server/push-new-article", async (req, res) => {
   if (req.method !== "POST") return res.status(405).send("Method conflict");
 
   try {
@@ -373,7 +264,90 @@ app.post("/server/publish-new-article", async (req, res) => {
   }
 });
 
-/* retrieving feed */
+/* publishing article */
+app.post("/server/drafts/:draftId/publish", async (req, res) => {
+  if (req.method !== "POST") return res.status(405).send("Method conflict");
+
+  try {
+    const token = req.cookies.access_token;
+    if (!token)
+      return res
+        .status(401)
+        .json({ error: "Unauthorized: Missing session cookie" });
+    let authorId;
+    try {
+      const { payload } = await jwtVerify(token, JWKS);
+      authorId = payload.sub;
+    } catch (err) {
+      console.error("JWT Verification failed:", err.message);
+      return res.status(403).json({ error: "Invalid or expired token" });
+    }
+
+    const { title, subtitle, content, thumbnail } = req.body;
+
+    if (thumbnail) {
+      try {
+        const imageRes = await fetch(thumbnail, { method: "HEAD" });
+        const type = imageRes.headers.get("content-type");
+        if (!type || !type.startsWith("image/")) {
+          return res
+            .status(400)
+            .json({ error: "Thumbnail is not type of image." });
+        }
+      } catch {
+        return res.status(400).json({ error: "Could not verify image." });
+      }
+    }
+
+    if (!title || title.trim().length < 5) {
+      return res
+        .status(400)
+        .json({ error: "Title must be at least 5 characters." });
+    }
+    if (!content || content.trim().length < 50) {
+      return res
+        .status(400)
+        .json({ error: "Article content must be at least 50 characters." });
+    }
+
+    const safeTitle = DOMPurify.sanitize(title);
+    const safeSubtitle = DOMPurify.sanitize(subtitle);
+    const safeMarkdown = DOMPurify.sanitize(content);
+
+    const slug = `${slugify(safeTitle, { lower: true, strict: true })}-${nanoid(5)}`;
+    const now = new Date().toISOString();
+
+    const { data, error } = await supabaseAdmin
+      .from("articles")
+      .insert({
+        title: safeTitle,
+        subtitle: safeSubtitle,
+        slug: slug,
+        thumbnail_url: thumbnail,
+        content: safeMarkdown,
+        author_id: authorId,
+        published: true,
+        created_at: now,
+        updated_at: now,
+      })
+      .select();
+
+    if (error) {
+      if (error.code === "23505") {
+        return res
+          .status(409)
+          .json({ error: "An article with this title already exists." });
+      }
+      throw error;
+    }
+    return res.status(201).json({ message: "Article saved successful", data });
+  } catch (error) {
+    console.error("Save error:", error);
+    return res.status(500).json({ error: "Failed to save article" });
+  }
+});
+
+/* fetching feed */
 app.get("/server/api/feed", async (req, res) => {
   const token = req.cookies.access_token;
   if (!token || token === "undefined" || token === "null") {
@@ -410,6 +384,7 @@ app.get("/server/api/feed", async (req, res) => {
   }
 });
 
+/* retrieving specific article */
 app.get("/server/article/:slug", async (req, res) => {
   const token = req.cookies.access_token;
   if (!token || token === "undefined" || token === "null") {
@@ -463,10 +438,6 @@ app.get("/server/user", async (req, res) => {
         success: true,
         user: {
           id: verifiedUser.sub,
-          // email: verifiedUser.email,
-          name: verifiedUser.user_metadata?.full_name,
-          bio: verifiedUser.bio,
-          // user_name: verifiedUser.user_metadata?.username,
         },
       });
     } catch (error) {
@@ -525,12 +496,7 @@ app.get("/server/user", async (req, res) => {
       maxAge: 1000 * 60 * 60 * 24 * 20,
     });
     return res.status(200).json({
-      user: {
-        id: data.session.user.sub,
-        // email: data.session.user.email,
-        iiendpoint_name: data.session.user.user_metadata?.full_name,
-        // user_name: data.session.user.user_metadata?.username,
-      },
+      success: true,
     });
   }
 
@@ -567,20 +533,6 @@ app.get("/server/profile/:id", async (req, res) => {
 
 /* log-out */
 app.post("/server/logout", async (req, res) => {
-  // const handleLogout = async () => {
-  //   try {
-  //     const res = await fetch("/server/logout", {
-  //       method: "POST",
-  //       credentials: "include",
-  //     });
-  //     if (!res.ok) {
-  //       const errMsg = await res.json();
-  //       console.error(errMsg.message);
-  //     }
-  //   } catch (error) {
-  //     console.error(error);
-  //   }
-  // };
   const token = req.cookies.access_token;
   if (token) {
     await supabaseClient.auth.signOut(token);
