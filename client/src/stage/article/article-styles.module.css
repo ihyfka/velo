@@ -2,13 +2,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-self: center;
   background: #f9f9f9;
+  background: #ee616100;
   color: #292929;
   line-height: 1.6;
-  overflow-y: auto;
+  width: 95%;
   scroll-behavior: smooth;
   scrollbar-width: auto;
   min-height: 0;
+  overflow: visible;
 }
 
 .content-container::-webkit-scrollbar {
@@ -23,7 +26,7 @@
 
 .sub-header {
   position: sticky;
-  top: 0;
+  top: 61px;
   width: 90%;
   justify-content: left;
   margin: 1rem 0 7px;
@@ -38,8 +41,9 @@
 }
 
 .sub-header div span {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
+  color: #5b5b5b;
 }
 
 .article-preview-card {
@@ -85,9 +89,10 @@
 }
 
 .author > div:nth-child(2) {
+  font-size: 13px;
   display: inherit;
   align-items: center;
-  cursor: pointer;
+  color: #6b6b6b;
 }
 
 .article-preview-card > div:nth-child(2) {
@@ -122,7 +127,7 @@
   font-weight: 800;
   font-size: 27px;
   letter-spacing: -.05rem;
-  line-height: 2rem;
+  line-height: 2.3rem;
 }
 
 .subtext {
@@ -138,7 +143,7 @@
   text-overflow: ellipsis;
   font-weight: 400;
   font-size: 17px;
-  color: #3b3b3b;
+  color: #4b4b4b;
 }
 
 .img-holder {
@@ -156,28 +161,24 @@
   border-radius: 3px;
 }
 
-.date-published {
+.published {
   display: flex;
   align-items: center;
   font-size: 14px;
 }
 
-.date-published > div:first-child {
-  display: inherit;
-  margin-right: 10%;
-}
-
 .popularity {
   display: flex;
-  justify-content: space-evenly;
+  margin-right: 10%;
+  justify-content: space-around;
   width: 20%;
 }
 
-.popularity > div:first-child,
-.popularity > div:last-child {
-  display: inherit;
+.popularity > div {
+  display: flex;
   align-items: center;
   margin-right: 10px;
+  color: #6b6b6b;
 }
 
 .popularity svg {
@@ -212,18 +213,17 @@
     width: 90%;
   }
 
-  .date-published {
+  .published {
     font-size: 13px;
     width: 100%;
   }
 
-  .date-published > div:first-child {
+  .published > div:first-child {
     margin-right: 30%;
   }
 
   .popularity {
     align-items: center;
-    justify-content: end;
   }
 
   .img-holder {

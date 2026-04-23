@@ -5,11 +5,14 @@
   margin: 2rem 2rem;
   padding: 0 2rem;
   justify-self: center;
-  max-width: 900px;
+  width: 100%;
   overflow-y: auto;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
   min-height: 0;
+}
+
+.container > div:first-child {
+  max-width: 750px;
+  align-self: center;
 }
 
 .container::-webkit-scrollbar {
@@ -178,34 +181,34 @@
     line-height: 1.7rem;
   }
 
-.actual-text :is(h1, h2, h3, h4, h5, h6) {
-  margin: 16px 0 10px;
-  font-weight: 600;
-}
+  .actual-text :is(h1, h2, h3, h4, h5, h6) {
+    margin: 16px 0 10px;
+    font-weight: 600;
+  }
 
-.actual-text h1 {
-  font-size: 20px;
-}
+  .actual-text h1 {
+    font-size: 20px;
+  }
 
-.actual-text h2 {
-  font-size: 16px;
-}
+  .actual-text h2 {
+    font-size: 16px;
+  }
 
-.actual-text h3 {
-  font-size: 20px;
-}
+  .actual-text h3 {
+    font-size: 20px;
+  }
 
-.actual-text h4 {
-  font-size: 18px;
-}
+  .actual-text h4 {
+    font-size: 18px;
+  }
 
-.actual-text h5 {
-  font-size: 15px;
-}
+  .actual-text h5 {
+    font-size: 15px;
+  }
 
-.actual-text h6 {
-  font-size: 13px;
-}
+  .actual-text h6 {
+    font-size: 13px;
+  }
 
   .actual-text p {
     font-size: inherit;

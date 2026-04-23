@@ -58,59 +58,63 @@ export const ArticleView = () => {
   return (
     <>
       <div className={writeup.container}>
-        <div className={writeup.title}>
-          <span>{article?.title}</span>
-        </div>
-        <div className={writeup.subheader}>
-          <span>{article?.subtitle}</span>
-        </div>
-
-        <div className={writeup.details}>
-          <div className={writeup.author}>
-            <img src={pfp} alt="author_img" />
+        <div>
+          <div className={writeup.title}>
+            <span>{article?.title}</span>
           </div>
-          <span className={writeup["author-name"]}>
-            {article?.author?.full_name || "Writer"}
-          </span>
-          &bull;
-          <span className={writeup.pubDate}>
-            {new Date(article?.created_at).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })}
-          </span>
-          &bull;
-          <span>{readTime} min Read</span>
-        </div>
+          <div className={writeup.subheader}>
+            <span>{article?.subtitle}</span>
+          </div>
 
-        <div className={writeup["actual-text"]}>
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            components={{
-              img: ({ node, className, ...props }) => (
-                <div className={writeup.image}>
-                  <img
-                    className={writeup.dispImg}
-                    {...props}
-                    alt={props.alt || "image"}
-                  />
-                  {props.alt && (
-                    <span className={writeup["img-caption"]}>{props.alt}</span>
-                  )}
-                </div>
-              ),
-              p: (paragraph) => {
-                const { node } = paragraph;
-                if (node.children[0].tagName === "img") {
-                  return <div>{paragraph.children}</div>;
-                }
-                return <p>{paragraph.children}</p>;
-              },
-            }}
-          >
-            {article?.content}
-          </ReactMarkdown>
+          <div className={writeup.details}>
+            <div className={writeup.author}>
+              <img src={pfp} alt="author_img" />
+            </div>
+            <span className={writeup["author-name"]}>
+              {article?.author?.full_name || "Writer"}
+            </span>
+            &bull;
+            <span className={writeup.pubDate}>
+              {new Date(article?.created_at).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </span>
+            &bull;
+            <span>{readTime} min Read</span>
+          </div>
+
+          <div className={writeup["actual-text"]}>
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                img: ({ node, className, ...props }) => (
+                  <div className={writeup.image}>
+                    <img
+                      className={writeup.dispImg}
+                      {...props}
+                      alt={props.alt || "image"}
+                    />
+                    {props.alt && (
+                      <span className={writeup["img-caption"]}>
+                        {props.alt}
+                      </span>
+                    )}
+                  </div>
+                ),
+                p: (paragraph) => {
+                  const { node } = paragraph;
+                  if (node.children[0].tagName === "img") {
+                    return <div>{paragraph.children}</div>;
+                  }
+                  return <p>{paragraph.children}</p>;
+                },
+              }}
+            >
+              {article?.content}
+            </ReactMarkdown>
+          </div>
         </div>
       </div>
     </>
