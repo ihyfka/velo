@@ -5,7 +5,7 @@ import {
   LibraryIcon,
   InboxIcon,
   MetricsIcon,
-  HelpIcon,
+  SettingsIcon,
 } from "./SideIcons";
 export const Sidebar = ({ closeSidebar, currentlyVisible }) => {
   const tabs = [
@@ -34,10 +34,10 @@ export const Sidebar = ({ closeSidebar, currentlyVisible }) => {
       icon: <MetricsIcon />,
     },
     {
-      id: "help",
-      label: "Help",
-      path: "/help",
-      icon: <HelpIcon />,
+      id: "settings",
+      label: "Settings",
+      path: "/settings?utm_source=user-menu",
+      icon: <SettingsIcon />,
     },
   ];
 
@@ -45,9 +45,7 @@ export const Sidebar = ({ closeSidebar, currentlyVisible }) => {
     <>
       <div
         className={
-          currentlyVisible
-            ? `${dash.visible} ${dash.sidebar}`
-            : dash.sidebar
+          currentlyVisible ? `${dash.visible} ${dash.sidebar}` : dash.sidebar
         }
       >
         <div className={dash["side-holder"]}>
@@ -58,9 +56,7 @@ export const Sidebar = ({ closeSidebar, currentlyVisible }) => {
                   onClick={closeSidebar}
                   to={tab.path}
                   className={({ isActive }) =>
-                    isActive
-                      ? dash["active-tab"]
-                      : dash[".side-btn"]
+                    isActive ? dash["active-tab"] : dash[".side-btn"]
                   }
                 >
                   {tab.icon}
