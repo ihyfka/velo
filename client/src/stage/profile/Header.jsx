@@ -16,7 +16,8 @@ export const Header = () => {
         <div className={styles["profile-title-row"]}>
           <h1 className={styles["profile-name"]}>{user?.name}</h1>
           <span className={styles["profile-username"]}>{user?.username}</span>
-          <button className={styles["follow-btn"]}>Follow</button>
+          <button className={styles["follow-btn"]}>Create</button>
+          <button className={styles["follow-btn"]}>Edit</button>
         </div>
 
         <div className={styles["profile-stats"]}>
