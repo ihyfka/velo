@@ -10,7 +10,6 @@ import { useProfile } from "@/context/ProfileContext";
 export const ProfilePage = () => {
   const [activeTab, setActiveTab] = useState("popular");
   const prf = useProfile();
-  console.log(prf)
 
   return (
     <div className={styles["profile-container"]}>
@@ -21,8 +20,7 @@ export const ProfilePage = () => {
       <section className={styles["article-feed"]}>
         {articles[activeTab].length === 0 ? (
           <div className={styles["empty-state"]}>
-            <span>✦</span>
-            No articles here yet.
+            <span>No articles here yet.</span>
           </div>
         ) : (
           articles[activeTab].map((work) => (
