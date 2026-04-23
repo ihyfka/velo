@@ -28,7 +28,10 @@ export const CreateArticle = () => {
       content: "",
     };
   });
-  const [status, setStatus] = useState({ state: "idle", message: "" }); /* idle, loading, error */
+  const [status, setStatus] = useState({
+    state: "idle",
+    message: "",
+  }); /* idle, loading, error */
   const [saveStatus, setSaveStatus] = useState("idle");
 
   useEffect(() => {
@@ -129,7 +132,7 @@ export const CreateArticle = () => {
     }
 
     try {
-      const res = await fetch(`${base_url}/server/publish-new-article`, {
+      const res = await fetch(`${base_url}/server/drafts/:draftId/publish`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -142,8 +145,8 @@ export const CreateArticle = () => {
       localStorage.removeItem("velo_draft");
       setSaveStatus("idle");
 
-      setStatus({ status: "success", message: "Published successfully!" });
-       return setTimeout(() => {
+      setStatus({ status: "success", message: "Pushed successfully!" });
+      return setTimeout(() => {
         // e.g., router.push(`/articles/${data.data[0].slug}`);
         console.log("navigate to feed.");
         setStatus({ state: "idle", message: "" });
