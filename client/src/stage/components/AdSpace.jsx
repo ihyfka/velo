@@ -46,14 +46,14 @@ const AdComponent = ({ mobile = false }) => {
 export const MobileAd = () => {
   return (
     <div className={article["m-ad"]}>
-      <AdComponent mobile={true} />
+      {/* <AdComponent mobile={true} /> */}
     </div>
   );
 };
 export const AdSpace = () => {
   return (
     <div className={dash["ad-block"]}>
-      <AdComponent mobile={false} />
+      {/* <AdComponent mobile={false} /> */}
     </div>
   );
 };
