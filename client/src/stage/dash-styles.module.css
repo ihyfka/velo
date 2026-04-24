@@ -278,7 +278,7 @@
 
   .container {
     display: grid;
-    grid-template-columns: 1fr 240px;
+    grid-template-columns: 1fr 260px;
   }
 
   .reader-container {
@@ -293,17 +293,17 @@
 
   .sidebar.visible {
     display: flex;
-    position: absolute;
-    top: 0;
+    position: fixed;
+    top: 61px;
     left: 0;
-    min-width: 270px;
-    height: 100%;
+    height: calc(-61px + 100vh);
+    width: 270px;
     flex-shrink: 0;
-    padding: 10px 16px;
+    z-index: 6;
     overflow-y: auto;
-    z-index: 10;
     animation: fadeIn .3s ease;
   }
+
 
   @keyframes fadeIn {
     from {
@@ -346,8 +346,14 @@
 }
 
 @media screen and (max-width: 500px) {
-  .sidebar.visible {
-    min-width: 65%;
+
+
+  .side-holder {
+    height: 500px;
+  }
+
+  .side-holder > div:nth-child(4) {
+    flex: 0;
   }
 
   .pub-util {
