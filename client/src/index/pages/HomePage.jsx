@@ -35,7 +35,7 @@ export const HomePage = () => {
 
   useEffect(() => {
     isModalOpen
-      ? (document.body.style.overflow = "hidden")
+      ? (document.body.style.overflow = "")
       : (document.body.style.overflow = "");
     return () => {
       document.body.style.overflow = "";
@@ -115,9 +115,6 @@ export const HomePage = () => {
                       nameToVerify={sharedName}
                       onSuccess={() => {
                         navigate("/loading");
-                        setTimeout(() => {
-                          navigate("/feed", { replace: true });
-                        }, 800);
                       }}
                       goBack={() => navigate("/signup")}
                     />
