@@ -231,7 +231,7 @@ app.post("/server/push-new-article", async (req, res) => {
     const safeSubtitle = DOMPurify.sanitize(subtitle);
     const safeMarkdown = DOMPurify.sanitize(content);
 
-    const slug = `${slugify(safeTitle, { lower: true, strict: true })}-${nanoid(5)}`;
+    const slug = `${slugify(safeTitle, { lower: true, strict: true })}-${nanoid(8)}`;
     const now = new Date().toISOString();
 
     const { data, error } = await supabaseAdmin
