@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base_url } from "@/config/baseUrl.js";
 import { ShimmerFeed } from "@/load/Loading";
-import { formatDate } from "@/config/dateFormatter";
+import { formatDate } from "@/utils/dateFormatter";
 import pfp from "@/assets/images/default-avatar.jpg";
 import def_thumbnail from "@/assets/images/default-thumbnail.png";
 import { MobileAd } from "../components/AdSpace";
