@@ -1,33 +1,93 @@
 import dash from "../dash-styles.module.css";
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+
 const NavUtil = () => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const handleClose = () => {
+    setIsExpanded(false);
+    setSearchTerm("");
+  };
+
   const navigate = useNavigate();
+
   return (
     <>
-      {
-        <>
-          <div className={dash["entry-div"]}>
-            <div className={dash.search}>
-              <SearchIcon />
+      <div 
+        className={`${dash["search-container"]} ${isExpanded ? dash.active : ""}`}
+      >
+        <div className={dash["entry-div"]}>
+          <div className={dash.search} onClick={() => setIsExpanded(true)}>
+            <SearchIcon />
+          </div>
+          <input
+            className={dash["search-input"]}
+            placeholder="Search"
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            onFocus={() => setIsExpanded(true)}
+          />
+
+          {isExpanded && (
+            <div
+              className={`${dash["close-btn"]} ${dash.search}`}
+              onClick={handleClose}
+            >
+              <svg
+                width="25"
+                height="25"
+                viewBox="0 0 25 25"
+                fill="none"
+                stroke="#000"
+                strokeWidth="1.5"
+              >
+                <line x1="6" y1="6" x2="19" y2="19"></line>
+                <line x1="6" y1="19" x2="19" y2="6"></line>
+              </svg>
             </div>
-            <input
-              className={dash["search-input"]}
-              placeholder="Search"
-              type="text"
-            />
+          )}
+        </div>
+        {/* results */}
+        {isExpanded && (
+          <div className={dash["search-modal"]}>
+            {searchTerm ? (
+              <div className={dash["modal-content"]}>
+                <p className={dash["search-term-display"]}>
+                  Searching for: <strong>"{searchTerm}"</strong>
+                </p>
+                {/* Map your results here later */}
+                <ul className={dash["results-list"]}>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                </ul>
+              </div>
+            ) : (
+              <div className={dash["empty-state"]}>
+                <p>Try searching with relevant keywords...</p>
+              </div>
+            )}
           </div>
-          <div
-            onClick={async () => navigate("/editor/create-new-article")}
-            title="write"
-            className={dash["start-writing"]}
-          >
-            <WriteIcon />
-          </div>
-        </>
-      }
+        )}
+
+        {isExpanded && (
+          <div className={dash.backdrop} onClick={handleClose}></div>
+        )}
+      </div>
+
+      <div
+        onClick={async () => navigate("/editor/create-new-article")}
+        title="write"
+        className={dash["start-writing"]}
+      >
+        <WriteIcon />
+      </div>
     </>
   );
 };
+
 
 const PubUtil = ({ edit, publish, selectPanel }) => {
   return (
