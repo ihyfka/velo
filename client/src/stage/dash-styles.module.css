@@ -96,19 +96,54 @@
   cursor: pointer;
 }
 
-.entry-div {
+.search-modal {
+  position: absolute;
+  top: 60px;
+  left: 0;
+  right: 0;
+  background: white;
+  border-radius: 2rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  padding: 15px 15px 25px;
+  max-height: 70vh;
+  overflow-y: auto;
+  border: 1px solid #434655;
+}
+
+.backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: -1;
+}
+
+.search-container {
+  position: relative;
   flex: 2;
+  margin-right: 2%;
+  max-width: 400px;
+  display: flex;
+  justify-content: flex-end;
+  z-index: 100;
+}
+
+.entry-div {
+  flex: 1;
+  width: 100%;
   max-width: 400px;
   display: flex;
   background: #f9f9f9;
-  margin-right: 2%;
   border-radius: 2rem;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .search {
   padding: 10px;
-  margin-left: 1%;
-  display: inherit;
+  display: flex;
   align-items: center;
   cursor: pointer;
   border-top-left-radius: 2rem;
@@ -117,6 +152,7 @@
 }
 
 .search-input {
+  flex-grow: 1;
   width: 100%;
   padding: 5px 10px;
   color: #292929;
@@ -127,6 +163,13 @@
   border-top-right-radius: 2rem;
   border-bottom-right-radius: 2rem;
   border: none;
+  transition: opacity 0.2s ease;
+}
+
+.close-btn {
+  color: #000;
+  background: #0c8603cc;
+  margin-left: 0;
 }
 
 .start-writing {
@@ -137,14 +180,13 @@
   align-items: center;
   margin-right: 2%;
   padding: 7px;
-  background: #ffff0000;
   border-radius: 50%;
   cursor: pointer;
 }
 
 .pfp {
-  width: 35px;
-  height: 35px;
+  width: 30px;
+  height: 30px;
   cursor: pointer;
 }
 
@@ -159,7 +201,7 @@
 .container {
   position: relative;
   display: grid;
-  grid-template-columns: 250px 1fr 300px;
+  grid-template-columns: 250px 1fr 280px;
   min-height: 0;
 }
 
@@ -176,8 +218,11 @@
   border-right: 1px solid #e0e2e6;
   scrollbar-width: auto;
   background: #f9f9f9;
-  transform: translateX(-100%);
-  transition: transform .3s ease;
+  /* will-change: transform; */
+  /* transform: translateX(0%); */
+  /* transform: translateX(-100%); */
+  /* pointer-events: none; */
+  /* transition: transform .3s ease; */
 }
 
 .sidebar::-webkit-scrollbar {
@@ -260,27 +305,21 @@
   }
 
   .entry-div {
-    flex: 0;
+    flex: 1;
   }
 
   .search {
     border-right: 0;
-    background: none;
   }
-
-  .search-input {
-    display: none;
-  }
-
 
   .site-name {
     margin-right: 2%;
   }
 
-
   .container {
     display: grid;
     grid-template-columns: 1fr 260px;
+    min-height: 0;
   }
 
   .reader-container {
@@ -290,7 +329,8 @@
 
   .sidebar {
     display: none;
-    border-right: 1px solid #e0e2e6;
+    transform: translateX(-100%);
+    transition: transform .3s ease;
   }
 
   .sidebar.visible {
@@ -299,7 +339,7 @@
     top: 61px;
     left: 0;
     height: calc(-61px + 100vh);
-    width: 270px;
+    min-width: 270px;
     flex-shrink: 0;
     z-index: 6;
     overflow-y: auto;
@@ -329,8 +369,14 @@
     grid-template-columns: 1fr;
   }
 
-  .sidebar.visible {
-    min-width: 300px;
+  .search-container.active {
+    margin-right: 0;
+  }
+
+  .search-container.active .search-input {
+    width: 100%;
+    padding: 5px 10px;
+    opacity: 1;
   }
 
   .ad-block {
@@ -339,7 +385,28 @@
 }
 
 @media screen and (max-width: 500px) {
+  .search-container {
+    flex: initial;
+    max-width: 100%;
 
+  }
+
+  .search-container.active {
+    position: absolute;
+    top: 5px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .search-container.active .entry-div {
+    width: 100%;
+  }
+
+  .search-input {
+    width: 0;
+    padding: 0;
+    opacity: 0;
+  }
 
   .side-holder {
     height: 500px;
@@ -378,11 +445,26 @@
 .reader-container {
   position: relative;
   display: grid;
-  grid-template-columns: 270px auto;
-  height: 100dvh;
+  grid-template-columns: 250px auto;
   min-height: 0;
 }
 
 .reader-container .ad-block {
   display: none;
+}
+
+.modal-content {
+  padding: 0;
+}
+
+.search-term-display {
+  margin: 5px 10px 10px;
+}
+
+.modal-content ul {
+  list-style: disc;
+}
+
+.modal-content ul li {
+  margin-left: 5%;
 }
