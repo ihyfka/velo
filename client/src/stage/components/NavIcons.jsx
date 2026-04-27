@@ -41,8 +41,8 @@ const NavUtil = () => {
                 height="25"
                 viewBox="0 0 25 25"
                 fill="none"
-                stroke="#000"
-                strokeWidth="1.5"
+                stroke="#535558"
+                strokeWidth="2"
               >
                 <line x1="6" y1="6" x2="19" y2="19"></line>
                 <line x1="6" y1="19" x2="19" y2="6"></line>
@@ -58,10 +58,64 @@ const NavUtil = () => {
                 <p className={dash["search-term-display"]}>
                   Searching for: <strong>"{searchTerm}"</strong>
                 </p>
-                {/* Map your results here later */}
                 <ul className={dash["results-list"]}>
                   <li>Result 1</li>
                   <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+                  <li>Result 1</li>
+                  <li>Result 2</li>
+
                 </ul>
               </div>
             ) : (
