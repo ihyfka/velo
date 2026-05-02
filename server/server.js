@@ -429,6 +429,8 @@ app.get("/server/user", async (req, res) => {
   const refreshToken = req.cookies.refresh_token;
 
   if (!accessToken && !refreshToken) {
+    res.clearCookie("access_token");
+    res.clearCookie("refresh_token");
     return res.status(401).json({ user: null });
   }
   if (accessToken) {
@@ -493,7 +495,7 @@ app.get("/server/user", async (req, res) => {
       httpOnly: true,
       secure: true,
       sameSite: "none",
-      maxAge: 1000 * 60 * 60 * 24 * 20,
+      // maxAge: 1000 * 60 * 60 * 24 * 20,
     });
     return res.status(200).json({
       success: true,
@@ -501,6 +503,7 @@ app.get("/server/user", async (req, res) => {
   }
 
   res.clearCookie("access_token");
+  res.clearCookie("refresh_token");
   return res.status(401).json({ user: null });
 });
 
