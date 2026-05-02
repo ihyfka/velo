@@ -1,8 +1,6 @@
-// NotFound.jsx
-import React from "react";
 import "../load/ErrorPages.css";
 
-const NotFound = () => {
+export const NotFound = () => {
   return (
     <div className="error-container">
       <div className="error-404-title">404</div>
@@ -20,5 +18,3 @@ const NotFound = () => {
     </div>
   );
 };
-
-export default NotFound;
