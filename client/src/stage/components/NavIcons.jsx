@@ -55,68 +55,9 @@ const NavUtil = () => {
           <div className={dash["search-modal"]}>
             {searchTerm ? (
               <div className={dash["modal-content"]}>
-                <p className={dash["search-term-display"]}>
-                  Searching for: <strong>"{searchTerm}"</strong>
-                </p>
-                <ul className={dash["results-list"]}>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-                  <li>Result 1</li>
-                  <li>Result 2</li>
-
-                </ul>
+                <div className={dash["results-list"]}>
+                 The lists
+              </div>
               </div>
             ) : (
               <div className={dash["empty-state"]}>
@@ -285,16 +226,6 @@ const PubUtil = ({ edit, publish, selectPanel }) => {
           onClick={publish}
           disabled={status.state === "loading"}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24">
-            <path
-              fill="#fff"
-              d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10S2 17.514 2 12 6.486 2 12 2m0-2C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0z"
-            />
-            <path
-              fill="#fff"
-              d="M10.5 16.5c-.42 0-.82-.176-1.094-.484l-2.963-2.97c-.274-.26-.443-.653-.443-1.06 0-.405.17-.798.462-1.078.482-.513 1.557-.55 2.113.037l1.925 1.93 4.943-4.958c.52-.55 1.575-.57 2.132.02.256.242.425.634.425 1.04 0 .402-.164.79-.45 1.068l-5.993 6.012c-.238.267-.637.443-1.057.443z"
-            />
-          </svg>
           <span>
             {status.state === "loading" ? "Publishing..." : "Publish"}
           </span>
