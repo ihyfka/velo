@@ -6,7 +6,7 @@ import { LibraryView } from "../stage/tabs/Library";
 import { InboxView } from "../stage/tabs/Inbox";
 import { MetricsView } from "../stage/tabs/Metrics";
 import { HelpView } from "../stage/tabs/Help";
-import { Toss } from "../stage/components/toss";
+import NotFound from "./404";
 export const contentFeedRoutes = (
   <>
     <Route path="/feed" index element={<ArticleFeed />} />
@@ -15,7 +15,7 @@ export const contentFeedRoutes = (
     <Route path="/inbox" element={<InboxView />} />
     <Route path="/metrics" element={<MetricsView />} />
     <Route path="/settings" element={<HelpView />} />
-    <Route path="*" element={<Toss />} />
+    <Route path="*" element={<NotFound />} />
     <Route path="/profile" element={<ProfilePage />} />
     {/* profile should be /@username */}
   </>
