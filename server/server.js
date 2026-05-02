@@ -5,15 +5,14 @@ import { createClient } from "@supabase/supabase-js";
 import DOMPurify from "isomorphic-dompurify";
 import slugify from "slugify";
 import { nanoid } from "nanoid";
-import { jwtVerify } from "jose";
 import cookieParser from "cookie-parser";
 import express from "express";
 import { supabaseAdmin, supabaseClient } from "./src/config/supabase.js";
 import { verifyOtp } from "./src/utils/userVerify.js";
 import { requestOtp } from "./src/utils/reqOtp.js";
 import { requestLimiter } from "./src/middleware/requestLimiter.js";
-import { JWKS } from "./src/config/jose.js";
 import { generateDraftToken } from "./src/config/draftToken.js";
+import { requireAuth } from "./src/middleware/authGuard.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -86,21 +85,13 @@ app.post("/server/auth/verify-otp", async (req, res) => {
     }
 
     const verifyRes = await verifyOtp(email, userOtpInput, fullName);
-
-    res.cookie("access_token", verifyRes.session.access_token, {
+    const { sessionId, expires_at } = verifyRes.session;
+    res.cookie("vsid", sessionId, {
       httpOnly: true,
       secure: true,
       sameSite: "none",
-      maxAge: 1000 * 60 * 15,
+      expires: new Date(expires_at),
     });
-
-    res.cookie("refresh_token", verifyRes.session.refresh_token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-      maxAge: 1000 * 60 * 60 * 24 * 20,
-    });
-
     res.status(200).json({
       success: true,
       message: "Sign-in successful",
@@ -121,7 +112,6 @@ app.post("/server/auth/sign-in/verify", requestLimiter, async (req, res) => {
       return res.status(400).json("Invalid input type");
     }
 
-    // query db
     const { data: existing, error: error } = await supabaseAdmin
       .from("profiles")
       .select("email")
@@ -154,7 +144,7 @@ app.post("/server/auth/sign-in/verify", requestLimiter, async (req, res) => {
 });
 
 /* fetching drafts */
-app.post("", async (req, res) => {
+app.post("", requireAuth, async (req, res) => {
   try {
     const authenticatedUserId = req.session.userId;
     const token = await generateDraftToken(authenticatedUserId);
@@ -182,179 +172,133 @@ app.post("", async (req, res) => {
 });
 
 /* pushing to drafts */
-app.post("/server/push-new-article", async (req, res) => {
+app.post("/server/push-new-article", requireAuth, async (req, res) => {
   if (req.method !== "POST") return res.status(405).send("Method conflict");
+  const { title, subtitle, content, thumbnail } = req.body;
 
-  try {
-    const token = req.cookies.access_token;
-    if (!token)
-      return res
-        .status(401)
-        .json({ error: "Unauthorized: Missing session cookie" });
-    let authorId;
+  if (thumbnail) {
     try {
-      const { payload } = await jwtVerify(token, JWKS);
-      authorId = payload.sub;
-    } catch (err) {
-      console.error("JWT Verification failed:", err.message);
-      return res.status(403).json({ error: "Invalid or expired token" });
-    }
-
-    const { title, subtitle, content, thumbnail } = req.body;
-
-    if (thumbnail) {
-      try {
-        const imageRes = await fetch(thumbnail, { method: "HEAD" });
-        const type = imageRes.headers.get("content-type");
-        if (!type || !type.startsWith("image/")) {
-          return res
-            .status(400)
-            .json({ error: "Thumbnail is not type of image." });
-        }
-      } catch {
-        return res.status(400).json({ error: "Could not verify image." });
-      }
-    }
-
-    if (!title || title.trim().length < 5) {
-      return res
-        .status(400)
-        .json({ error: "Title must be at least 5 characters." });
-    }
-    if (!content || content.trim().length < 50) {
-      return res
-        .status(400)
-        .json({ error: "Article content must be at least 50 characters." });
-    }
-
-    const safeTitle = DOMPurify.sanitize(title);
-    const safeSubtitle = DOMPurify.sanitize(subtitle);
-    const safeMarkdown = DOMPurify.sanitize(content);
-
-    const slug = `${slugify(safeTitle, { lower: true, strict: true })}-${nanoid(8)}`;
-    const now = new Date().toISOString();
-
-    const { data, error } = await supabaseAdmin
-      .from("articles")
-      .insert({
-        title: safeTitle,
-        subtitle: safeSubtitle,
-        slug: slug,
-        thumbnail_url: thumbnail,
-        content: safeMarkdown,
-        author_id: authorId,
-        published: true,
-        created_at: now,
-        updated_at: now,
-      })
-      .select();
-
-    if (error) {
-      if (error.code === "23505") {
+      const imageRes = await fetch(thumbnail, { method: "HEAD" });
+      const type = imageRes.headers.get("content-type");
+      if (!type || !type.startsWith("image/")) {
         return res
-          .status(409)
-          .json({ error: "An article with this title already exists." });
+          .status(400)
+          .json({ error: "Thumbnail is not type of image." });
       }
-      throw error;
+    } catch {
+      return res.status(400).json({ error: "Could not verify image." });
     }
-    return res.status(201).json({ message: "Article saved successful", data });
-  } catch (error) {
-    console.error("Save error:", error);
-    return res.status(500).json({ error: "Failed to save article" });
   }
+
+  if (!title || title.trim().length < 5) {
+    return res
+      .status(400)
+      .json({ error: "Title must be at least 5 characters." });
+  }
+  if (!content || content.trim().length < 50) {
+    return res
+      .status(400)
+      .json({ error: "Article content must be at least 50 characters." });
+  }
+
+  const safeTitle = DOMPurify.sanitize(title);
+  const safeSubtitle = DOMPurify.sanitize(subtitle);
+  const safeMarkdown = DOMPurify.sanitize(content);
+
+  const slug = `${slugify(safeTitle, { lower: true, strict: true })}-${nanoid(8)}`;
+  const now = new Date().toISOString();
+
+  const { data, error } = await supabaseAdmin
+    .from("articles")
+    .insert({
+      title: safeTitle,
+      subtitle: safeSubtitle,
+      slug: slug,
+      thumbnail_url: thumbnail,
+      content: safeMarkdown,
+      author_id: authorId,
+      published: true,
+      created_at: now,
+      updated_at: now,
+    })
+    .select();
+
+  if (error) {
+    if (error.code === "23505") {
+      return res
+        .status(409)
+        .json({ error: "An article with this title already exists." });
+    }
+    throw error;
+  }
+  return res.status(201).json({ message: "Article saved successful", data });
 });
 
 /* publishing article */
-app.post("/server/drafts/:draftId/publish", async (req, res) => {
+app.post("/server/drafts/:draftId/publish", requireAuth, async (req, res) => {
   if (req.method !== "POST") return res.status(405).send("Method conflict");
+  const { title, subtitle, content, thumbnail } = req.body;
 
-  try {
-    const token = req.cookies.access_token;
-    if (!token)
-      return res
-        .status(401)
-        .json({ error: "Unauthorized: Missing session cookie" });
-    let authorId;
+  if (thumbnail) {
     try {
-      const { payload } = await jwtVerify(token, JWKS);
-      authorId = payload.sub;
-    } catch (err) {
-      console.error("JWT Verification failed:", err.message);
-      return res.status(403).json({ error: "Invalid or expired token" });
-    }
-
-    const { title, subtitle, content, thumbnail } = req.body;
-
-    if (thumbnail) {
-      try {
-        const imageRes = await fetch(thumbnail, { method: "HEAD" });
-        const type = imageRes.headers.get("content-type");
-        if (!type || !type.startsWith("image/")) {
-          return res
-            .status(400)
-            .json({ error: "Thumbnail is not type of image." });
-        }
-      } catch {
-        return res.status(400).json({ error: "Could not verify image." });
-      }
-    }
-
-    if (!title || title.trim().length < 5) {
-      return res
-        .status(400)
-        .json({ error: "Title must be at least 5 characters." });
-    }
-    if (!content || content.trim().length < 50) {
-      return res
-        .status(400)
-        .json({ error: "Article content must be at least 50 characters." });
-    }
-
-    const safeTitle = DOMPurify.sanitize(title);
-    const safeSubtitle = DOMPurify.sanitize(subtitle);
-    const safeMarkdown = DOMPurify.sanitize(content);
-
-    const slug = `${slugify(safeTitle, { lower: true, strict: true })}-${nanoid(5)}`;
-    const now = new Date().toISOString();
-
-    const { data, error } = await supabaseAdmin
-      .from("articles")
-      .insert({
-        title: safeTitle,
-        subtitle: safeSubtitle,
-        slug: slug,
-        thumbnail_url: thumbnail,
-        content: safeMarkdown,
-        author_id: authorId,
-        published: true,
-        created_at: now,
-        updated_at: now,
-      })
-      .select();
-
-    if (error) {
-      if (error.code === "23505") {
+      const imageRes = await fetch(thumbnail, { method: "HEAD" });
+      const type = imageRes.headers.get("content-type");
+      if (!type || !type.startsWith("image/")) {
         return res
-          .status(409)
-          .json({ error: "An article with this title already exists." });
+          .status(400)
+          .json({ error: "Thumbnail is not type of image." });
       }
-      throw error;
+    } catch {
+      return res.status(400).json({ error: "Could not verify image." });
     }
-    return res.status(201).json({ message: "Article saved successful", data });
-  } catch (error) {
-    console.error("Save error:", error);
-    return res.status(500).json({ error: "Failed to save article" });
   }
+
+  if (!title || title.trim().length < 5) {
+    return res
+      .status(400)
+      .json({ error: "Title must be at least 5 characters." });
+  }
+  if (!content || content.trim().length < 50) {
+    return res
+      .status(400)
+      .json({ error: "Article content must be at least 50 characters." });
+  }
+
+  const safeTitle = DOMPurify.sanitize(title);
+  const safeSubtitle = DOMPurify.sanitize(subtitle);
+  const safeMarkdown = DOMPurify.sanitize(content);
+
+  const slug = `${slugify(safeTitle, { lower: true, strict: true })}-${nanoid(5)}`;
+  const now = new Date().toISOString();
+
+  const { data, error } = await supabaseAdmin
+    .from("articles")
+    .insert({
+      title: safeTitle,
+      subtitle: safeSubtitle,
+      slug: slug,
+      thumbnail_url: thumbnail,
+      content: safeMarkdown,
+      author_id: authorId,
+      published: true,
+      created_at: now,
+      updated_at: now,
+    })
+    .select();
+
+  if (error) {
+    if (error.code === "23505") {
+      return res
+        .status(409)
+        .json({ error: "An article with this title already exists." });
+    }
+    throw error;
+  }
+  return res.status(201).json({ message: "Article saved successful", data });
 });
 
 /* fetching feed */
-app.get("/server/api/feed", async (req, res) => {
-  const token = req.cookies.access_token;
-  if (!token || token === "undefined" || token === "null") {
-    return res
-      .status(401)
-      .json({ error: "Unauthorized: Invalid or missing token" });
-  }
+app.get("/server/api/feed", requireAuth, async (req, res) => {
   const scopedClient = createClient(process.env.SB_URL, process.env.SB_AK, {
     global: {
       headers: { Authorization: `Bearer ${token}` },
@@ -385,13 +329,7 @@ app.get("/server/api/feed", async (req, res) => {
 });
 
 /* retrieving specific article */
-app.get("/server/article/:slug", async (req, res) => {
-  const token = req.cookies.access_token;
-  if (!token || token === "undefined" || token === "null") {
-    return res
-      .status(401)
-      .json({ error: "Unauthorized: Invalid or missing token" });
-  }
+app.get("/server/article/:slug", requireAuth, async (req, res) => {
   const scopedClient = createClient(process.env.SB_URL, process.env.SB_AK, {
     global: {
       headers: { Authorization: `Bearer ${token}` },
@@ -424,91 +362,20 @@ app.get("/server/article/:slug", async (req, res) => {
 });
 
 /* init */
-app.get("/server/user", async (req, res) => {
-  const accessToken = req.cookies.access_token;
-  const refreshToken = req.cookies.refresh_token;
-
-  if (!accessToken && !refreshToken) {
-    res.clearCookie("access_token");
-    res.clearCookie("refresh_token");
-    return res.status(401).json({ user: null });
-  }
-  if (accessToken) {
-    try {
-      const { payload: verifiedUser } = await jwtVerify(accessToken, JWKS);
-      return res.status(200).json({
-        success: true,
-        user: {
-          id: verifiedUser.sub,
-        },
-      });
-    } catch (error) {
-      console.log(error.name, error.message);
-
-      if (
-        error?.code === "ERR_JWKS_FETCH_TIMEOUT" ||
-        error?.code === "ERR_JWKS_NO_RESPONSE" ||
-        error?.message?.toLowerCase().includes("timeout")
-      ) {
-        console.log("temp auth unavailable");
-        // return res.status(504).json({ error: "Temp auth unavailable" });
-      }
-
-      if (error.name === "ERR_JWT_EXPIRED") {
-        return res
-          .status(401)
-          .json({ user: null, error: "Invalid token format" });
-      }
-    }
-  }
-  if (refreshToken) {
-    const { data, error } = await supabaseClient.auth.refreshSession({
-      refresh_token: refreshToken,
-    });
-
-    if (error) {
-      const isNetworkErr =
-        !error.status || error.status === 0 || error.status >= 500;
-      if (isNetworkErr) {
-        return res
-          .status(503)
-          .json({ error: "Service temporarily unavailable. Try again." });
-      }
-      res.clearCookie("access_token");
-      res.clearCookie("refresh_token");
-      return res.status(401).json({ user: null });
-    }
-
-    if (!data?.session) {
-      res.clearCookie("access_token");
-      res.clearCookie("refresh_token");
-      return res.status(401).json({ user: null });
-    }
-
-    res.cookie("access_token", data.session.access_token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-      maxAge: 1000 * 60 * 15,
-    });
-    res.cookie("refresh_token", data.session.refresh_token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-      // maxAge: 1000 * 60 * 60 * 24 * 20,
-    });
-    return res.status(200).json({
-      success: true,
-    });
-  }
-
+app.get("/server/user", requireAuth, async (req, res) => {
   res.clearCookie("access_token");
   res.clearCookie("refresh_token");
-  return res.status(401).json({ user: null });
+  return res.status(200).json({
+    success: true,
+    user: {
+      id: session.user_id,
+    },
+    accessTokenExpiresAt: expiryDate.getTime(),
+  });
 });
 
 /* profile */
-app.get("/server/profile/:id", async (req, res) => {
+app.get("/server/profile/:id", requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
     const { data: profile, error } = await supabaseClient
@@ -541,17 +408,7 @@ app.post("/server/logout", async (req, res) => {
     await supabaseClient.auth.signOut(token);
     setUser(null);
   }
-
-  res.clearCookie("access_token", {
-    httpOnly: true,
-    secure: true,
-    sameSite: "none",
-  });
-  res.cookie("refresh_token", {
-    httpOnly: true,
-    secure: true,
-    sameSite: "none",
-  });
+  res.clearCookie("vsid");
   return res
     .status(200)
     .json({ message: "Logged out successfully", user: null });
