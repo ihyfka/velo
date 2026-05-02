@@ -67,22 +67,31 @@ export const ArticleView = () => {
           </div>
 
           <div className={writeup.details}>
-            <div className={writeup.author}>
-              <img src={pfp} alt="author_img" />
+            <img
+              className={writeup["author-avatar"]}
+              src={pfp}
+              alt="author_img"
+            />
+
+            <div className={writeup["meta-text"]}>
+              <span className={writeup["author-name"]}>
+                {article?.author?.full_name || "Writer"}
+              </span>
+
+              <span className={writeup["bullet hide-on-mobile"]}></span>
+
+              <div className={writeup["meta-subtext"]}>
+                <span className={writeup.pubDate}>
+                  {new Date(article?.created_at).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </span>
+                <span className={writeup.bullet}>&bull;</span>
+                <span>{readTime} min read</span>
+              </div>
             </div>
-            <span className={writeup["author-name"]}>
-              {article?.author?.full_name || "Writer"}
-            </span>
-            &bull;
-            <span className={writeup.pubDate}>
-              {new Date(article?.created_at).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })}
-            </span>
-            &bull;
-            <span>{readTime} min Read</span>
           </div>
 
           <div className={writeup["actual-text"]}>
