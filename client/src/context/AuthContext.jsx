@@ -9,62 +9,77 @@ export function AuthProvider({ children }) {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
   /* init */
-  useEffect(() => {
-    const checkIsOnline = () => {
-      init(true);
-      setIsOnline(true);
-    };
-    const checkIsOffline = () => {
-      setIsOnline(false);
-    };
-    window.addEventListener("online", checkIsOnline);
-    window.addEventListener("offline", checkIsOffline);
+  const init = async () => {
+    setIsLoading(true);
+    try {
+      const res = await fetch(`${base_url}/server/user`, {
+        credentials: "include",
+      });
 
-    const init = async (bgCheck = false) => {
-      if (!navigator.onLine) {
-        setIsLoading(false);
-        return;
-      }
-      if (!bgCheck) setIsLoading(true);
-
-      try {
-        const res = await fetch(`${base_url}/server/user`, {
-          credentials: "include",
-        });
-        if (!res.ok) {
-          if (res.status === 401) {
-            setUser(null);
-          } else {
-            alert("you are temporarily offline"); /* 504 for temp offline */
-          }
-        } else {
-          const data = await res.json();
-          setUser(data.user);
-        }
-      } catch (error) {
+      if (res.ok) {
+        const data = await res.json();
+        setUser(data.user);
+      } else if (res.status === 401) {
         setUser(null);
-        console.error(error);
-      } finally {
-        setIsLoading(false);
       }
-    };
+    } catch (err) {
+      console.error(err);
+      setUser(null);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  /* background refresh */
+  const bgRefresh = async () => {
+    try {
+      const res = await fetch(`${base_url}/server/user`, {
+        credentials: "include",
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setUser(data.user);
+      }
+    } catch (err) {
+      console.error("Refresh failed", err);
+    }
+  };
+
+  useEffect(() => {
     init();
 
-    /* timer */
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
     const refreshInterval = setInterval(
       () => {
-        if (navigator.onLine) {
-          init();
-        }
+        if (navigator.onLine) bgRefresh();
       },
       1000 * 60 * 10,
     );
 
-    /* clean listener */
+    const handleFocus = () => {
+      if (navigator.onLine) bgRefresh();
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        bgRefresh();
+      }
+    };
+
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    /* clean listeners */
     return () => {
-      window.removeEventListener("online", checkIsOnline);
-      window.removeEventListener("offline", checkIsOffline);
       clearInterval(refreshInterval);
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
     };
   }, []);
 
