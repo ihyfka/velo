@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 import { supabaseAdmin, supabaseClient } from "../config/supabase.js";
+import { sessionManager } from "./sessionAdmin.js";
 import { generateDetPassword, generateDetUsername } from "../utils/hash.js";
 
 /* verify otp */
@@ -25,6 +26,7 @@ export const verifyOtp = async (email, userOtpInput, fullName) => {
 
   const userPassword = generateDetPassword(email);
   const userName = generateDetUsername(email);
+  let resolvedUserId;
   const { data: authUser, error: authError } =
     await supabaseAdmin.auth.admin.createUser({
       email,
@@ -37,14 +39,26 @@ export const verifyOtp = async (email, userOtpInput, fullName) => {
     });
 
   if (authError) {
-    if (!(authError.status === 422 && authError.code === "email_exists")) {
+    if (authError.status === 422 && authError.code === "email_exists") {
+      const { data: existingProfile } = await supabaseAdmin
+        .from("profiles")
+        .select("id")
+        .eq("email", email)
+        .single();
+
+      if (!existingProfile) {
+        return { success: false, message: "User profile is missing!" };
+      }
+      resolvedUserId = existingProfile.id;
+    } else {
       return { success: false, message: authError.message };
     }
   } else {
+    resolvedUserId = authUser.user.id;
     const { error: profileError } = await supabaseAdmin
       .from("profiles")
       .insert({
-        id: authUser.user.id,
+        id: resolvedUserId,
         email,
         full_name: fullName,
         username: userName,
@@ -54,16 +68,17 @@ export const verifyOtp = async (email, userOtpInput, fullName) => {
     if (profileError) {
       if (profileError.code === "23505") {
         const retryUsername = generateDetUsername(email);
-        const { data, error } = await supabaseAdmin.from("profiles").insert({
-          id: authUser.user.id,
+        const { error } = await supabaseAdmin.from("profiles").insert({
+          id: resolvedUserId,
           email,
           full_name: fullName,
           username: retryUsername,
         });
         if (error) return { success: false, message: profileError.message };
-        return { success: true, data: data };
+        // return { success: true, data: data };
+      } else {
+        return { success: false, message: "Failed to create user profile." };
       }
-      return { success: false, message: "Failed to create user." };
     }
   }
 
@@ -71,14 +86,10 @@ export const verifyOtp = async (email, userOtpInput, fullName) => {
   await supabaseAdmin.from("email_otps").delete().eq("email", email);
 
   /* session creation */
-  const { data: sessionData, error: sessionError } =
-    await supabaseClient.auth.signInWithPassword({
-      email: email,
-      password: userPassword,
-    });
-
-  if (sessionError) {
-    return { success: false, message: "Failed to generate session." };
-  }
-  return { success: true, session: sessionData.session };
+  const sessionResult = await sessionManager(resolvedUserId);
+  if (!sessionResult.success) return sessionResult;
+  return {
+    success: true,
+    session: sessionResult.data,
+  };
 };
