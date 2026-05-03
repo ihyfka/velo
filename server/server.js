@@ -71,6 +71,7 @@ app.post("", requireAuth, async (req, res) => {
 /* pushing to drafts */
 app.post("/server/push-new-article", requireAuth, async (req, res) => {
   if (req.method !== "POST") return res.status(405).send("Method conflict");
+  const authorId = req.userId;
   const { title, subtitle, content, thumbnail } = req.body;
 
   if (thumbnail) {
