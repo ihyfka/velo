@@ -1,7 +1,6 @@
 import dotenv from "dotenv";
 dotenv.config();
 import cors from "cors";
-import { createClient } from "@supabase/supabase-js";
 import DOMPurify from "isomorphic-dompurify";
 import slugify from "slugify";
 import { nanoid } from "nanoid";
@@ -148,10 +147,6 @@ app.post("", requireAuth, async (req, res) => {
   try {
     const authenticatedUserId = req.session.userId;
     const token = await generateDraftToken(authenticatedUserId);
-
-    const scopedClient = createClient(process.env.SB_URL, process.env.SB_AK, {
-      global: { headers: { Authorization: `Bearer ${token}` } },
-    });
 
     const { data: draft, error } = await scopedClient
       .from("drafts")
