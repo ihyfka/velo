@@ -13,7 +13,7 @@ export const CreateArticle = () => {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 960);
   const [preview, setPreview] = useState(false);
   const [article, setArticle] = useState(() => {
-    const savedDraft = localStorage.getItem("velo_draft");
+    const savedDraft = localStorage.getItem("draft_v1");
     if (savedDraft) {
       try {
         return JSON.parse(savedDraft);
@@ -38,13 +38,13 @@ export const CreateArticle = () => {
     if (
       !article.title &&
       !article.content &&
-      !localStorage.getItem("velo_draft")
+      !localStorage.getItem("draft_v1")
     )
       return;
     setSaveStatus("saving");
 
     const saveToStorage = setTimeout(() => {
-      localStorage.setItem("velo_draft", JSON.stringify(article));
+      localStorage.setItem("draft_v1", JSON.stringify(article));
       setSaveStatus("saved");
     }, 1000);
     return () => clearTimeout(saveToStorage);
@@ -100,39 +100,21 @@ export const CreateArticle = () => {
   };
 
   const setEdit = () => setPreview((prev) => !prev);
-  const publish = async () => {
+
+  const saveAsDraft = async () => {
+  
     const payload = {
       thumbnail: article.thumbnail,
-      title: article.title,
+      title: article.title || "Untitled",
       subtitle: article.subtitle,
       content: article.content,
     };
-
-    if (article.thumbnail) {
-      try {
-        const url = new URL(article.thumbnail);
-        if (!["http:", "https:"].includes(url.protocol)) {
-          return setStatus({
-            state: "error",
-            message: "Invalid thumbnail protocol (must be Http/Https).",
-          });
-        }
-      } catch (e) {
-        return setStatus({ state: "error", message: "Invalid thumbnail url." });
-      }
-    }
-    if (article.title.trim().length < 5) {
+    if ((!article.title || article.title.trim().length < 5)) {
       return setStatus({ state: "error", message: "Title is too short." });
-    }
-    if (article.content.trim().length < 50) {
-      return setStatus({
-        state: "error",
-        message: "Content must be at least 50 characters.",
-      });
     }
 
     try {
-      const res = await fetch(`${base_url}/server/drafts/:draftId/publish`, {
+      const res = await fetch(`${base_url}/server/drafts/push`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -142,7 +124,7 @@ export const CreateArticle = () => {
         throw error;
       }
 
-      localStorage.removeItem("velo_draft");
+      localStorage.removeItem("draft_v1");
       setSaveStatus("idle");
 
       setStatus({ status: "success", message: "Pushed successfully!" });
@@ -177,7 +159,7 @@ export const CreateArticle = () => {
             showUtil={false}
             showPubOption={true}
             edit={setEdit}
-            publish={publish}
+            saveAsDraft={saveAsDraft}
             selectPanel={preview}
           />
 
