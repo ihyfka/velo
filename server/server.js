@@ -366,9 +366,9 @@ app.get("/server/user", requireAuth, async (req, res) => {
   return res.status(200).json({
     success: true,
     user: {
-      id: session.user_id,
+      id: req.userId,
     },
-    accessTokenExpiresAt: expiryDate.getTime(),
+    accessTokenExpiresAt: new Date(req.sessionExpiry).getTime(),
   });
 });
 
