@@ -8,6 +8,8 @@ import def_thumbnail from "@/assets/images/default-thumbnail.png";
 import { MobileAd } from "../components/AdSpace";
 import { useNavigate } from "react-router-dom";
 import article from "./article-styles.module.css";
+import { FetchError } from "../../load/FetchErr";
+
 async function getArticleFeed() {
   const res = await fetch(`${base_url}/server/api/feed`, {
     credentials: "include",
@@ -29,19 +31,7 @@ export const Article = () => {
   if (isLoading) return <ShimmerFeed />;
   if (error)
     return (
-      <div
-        onClick={() => getArticleFeed}
-        style={{
-          color: "#c00",
-          textAlign: "center",
-          padding: "10px",
-          margin: "auto 0",
-        }}
-      >
-        <span style={{ color: "#c00", margin: "10px 0" }}>
-          Unable to load feed.
-        </span>
-      </div>
+      <FetchError />
     );
 
   return (
