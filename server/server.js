@@ -157,7 +157,7 @@ app.post("", requireAuth, async (req, res) => {
       .from("drafts")
       .select("*")
       .eq("draft_id", req.params.draftId)
-      .eq("author_id", authenticatedUserId)
+      .eq("author_id", authenticatedUserId) // use req.userId as bouncer
       .single();
 
     if (error || !draft) {
@@ -299,14 +299,8 @@ app.post("/server/drafts/:draftId/publish", requireAuth, async (req, res) => {
 
 /* fetching feed */
 app.get("/server/api/feed", requireAuth, async (req, res) => {
-  const scopedClient = createClient(process.env.SB_URL, process.env.SB_AK, {
-    global: {
-      headers: { Authorization: `Bearer ${token}` },
-    },
-  });
-
   try {
-    const { data: feed, error } = await scopedClient
+    const { data: feed, error } = await supabaseAdmin
       .from("articles")
       .select(
         `id, title, subtitle, slug, thumbnail_url, created_at, author:public_profiles!author_id (
@@ -330,15 +324,9 @@ app.get("/server/api/feed", requireAuth, async (req, res) => {
 
 /* retrieving specific article */
 app.get("/server/article/:slug", requireAuth, async (req, res) => {
-  const scopedClient = createClient(process.env.SB_URL, process.env.SB_AK, {
-    global: {
-      headers: { Authorization: `Bearer ${token}` },
-    },
-  });
-
   try {
     const { slug } = req.params;
-    const { data: article, error } = await scopedClient
+    const { data: article, error } = await supabaseAdmin
       .from("articles")
       .select(
         `id, title, subtitle, content, slug, thumbnail_url, created_at, author:public_profiles!author_id (
@@ -386,7 +374,7 @@ app.get("/server/profile/:id", requireAuth, async (req, res) => {
         avatar_url
       )`,
       )
-      .eq("id")
+      .eq("id") //use req.userId as bouncer
       .single();
 
     if (error) {
