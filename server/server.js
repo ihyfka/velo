@@ -363,8 +363,6 @@ app.get("/server/article/:slug", requireAuth, async (req, res) => {
 
 /* init */
 app.get("/server/user", requireAuth, async (req, res) => {
-  res.clearCookie("access_token");
-  res.clearCookie("refresh_token");
   return res.status(200).json({
     success: true,
     user: {
@@ -403,12 +401,11 @@ app.get("/server/profile/:id", requireAuth, async (req, res) => {
 
 /* log-out */
 app.post("/server/logout", async (req, res) => {
-  const token = req.cookies.access_token;
-  if (token) {
-    await supabaseClient.auth.signOut(token);
-    setUser(null);
-  }
-  res.clearCookie("vsid");
+  res.cookie("vsid", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+  });
   return res
     .status(200)
     .json({ message: "Logged out successfully", user: null });
