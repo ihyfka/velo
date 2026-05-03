@@ -42,105 +42,7 @@ process.on("uncaughtException", (err) => {
 });
 /* Ends the catch of "invisible" errors that don't hit your try/catch */
 
-/* new user otp */
-app.post(
-  "/server/auth/isnewUser/send-otp",
-  requestLimiter,
-  async (req, res) => {
-    try {
-      const { email, fullName } = req.body;
-      if (typeof email !== "string" || typeof fullName !== "string") {
-        return res.status(400).json("Invalid input type");
-      }
-      if (
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-        fullName.trim().length > 30 ||
-        !/^[a-zA-Z]+( [a-zA-Z]+)*$/.test(fullName)
-      ) {
-        return res.status(400).json("Invalid data format");
-      }
 
-      await requestOtp(email, fullName);
-      res.status(200).json({
-        success: true,
-        message: "Mail sent",
-      });
-    } catch (err) {
-      console.error("OTP send failed:", err);
-      res.status(500).json({ success: false, message: "Otp not delivered" });
-    }
-  },
-);
-
-/* verify user otp */
-app.post("/server/auth/verify-otp", async (req, res) => {
-  try {
-    const { email, userOtpInput, fullName } = req.body;
-    if (typeof email !== "string" || typeof userOtpInput !== "string") {
-      return res.status(400).json("Invalid input format");
-    }
-    if (!/^\d{6}$/.test(userOtpInput)) {
-      return res.status(400).json("Invalid OTP format");
-    }
-
-    const verifyRes = await verifyOtp(email, userOtpInput, fullName);
-    const { sessionId, expires_at } = verifyRes.session;
-    res.cookie("vsid", sessionId, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-      expires: new Date(expires_at),
-    });
-    res.status(200).json({
-      success: true,
-      message: "Sign-in successful",
-    });
-  } catch (err) {
-    console.error("OTP verification failed:", err);
-  }
-});
-
-/* user signin */
-app.post("/server/auth/sign-in/verify", requestLimiter, async (req, res) => {
-  try {
-    const { email } = req.body;
-    if (
-      typeof email !== "string" ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-    ) {
-      return res.status(400).json("Invalid input type");
-    }
-
-    const { data: existing, error: error } = await supabaseAdmin
-      .from("profiles")
-      .select("email")
-      .eq("email", email)
-      .maybeSingle();
-
-    if (error) {
-      return res.status(500).json({
-        error: "Internal server error.",
-      });
-    }
-
-    if (!existing) {
-      return res.status(404).json({
-        error: "No user found with this email. Please sign up first.",
-      });
-    }
-    await requestOtp(email);
-    res.status(200).json({
-      success: true,
-      message: "Mail sent",
-    });
-  } catch (err) {
-    console.error("OTP send failed:", err);
-    if (err.response) {
-      console.error("Api response:", err.response.data);
-    }
-    res.status(500).json({ success: false, message: "Sign in failed." });
-  }
-});
 
 /* fetching drafts */
 app.post("", requireAuth, async (req, res) => {
@@ -229,8 +131,8 @@ app.post("/server/push-new-article", requireAuth, async (req, res) => {
   return res.status(201).json({ message: "Article saved successful", data });
 });
 
-/* publishing article */
-app.post("/server/drafts/:draftId/publish", requireAuth, async (req, res) => {
+/* pushing drafts */
+app.post("/server/drafts/push", requireAuth, async (req, res) => {
   if (req.method !== "POST") return res.status(405).send("Method conflict");
   const { title, subtitle, content, thumbnail } = req.body;
 
@@ -253,31 +155,22 @@ app.post("/server/drafts/:draftId/publish", requireAuth, async (req, res) => {
       .status(400)
       .json({ error: "Title must be at least 5 characters." });
   }
-  if (!content || content.trim().length < 50) {
-    return res
-      .status(400)
-      .json({ error: "Article content must be at least 50 characters." });
-  }
 
   const safeTitle = DOMPurify.sanitize(title);
   const safeSubtitle = DOMPurify.sanitize(subtitle);
   const safeMarkdown = DOMPurify.sanitize(content);
-
-  const slug = `${slugify(safeTitle, { lower: true, strict: true })}-${nanoid(5)}`;
   const now = new Date().toISOString();
 
   const { data, error } = await supabaseAdmin
-    .from("articles")
+    .from("drafts")
     .insert({
       title: safeTitle,
       subtitle: safeSubtitle,
-      slug: slug,
-      thumbnail_url: thumbnail,
+      cover_image_url: thumbnail,
       content: safeMarkdown,
       author_id: authorId,
-      published: true,
       created_at: now,
-      updated_at: now,
+      last_saved_at: now,
     })
     .select();
 
@@ -285,11 +178,146 @@ app.post("/server/drafts/:draftId/publish", requireAuth, async (req, res) => {
     if (error.code === "23505") {
       return res
         .status(409)
-        .json({ error: "An article with this title already exists." });
+        .json({ error: "An draft with this id already exists." });
     }
     throw error;
   }
-  return res.status(201).json({ message: "Article saved successful", data });
+  return res.status(201).json({ message: "Draft saved successful", data });
+});
+
+/* profile */
+app.get("/server/profile/:id", requireAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { data: profile, error } = await supabaseClient
+      .from("profiles")
+      .select(
+        `bio, author:public_profiles!author_id (
+        id,
+        full_name,
+        username,
+        avatar_url
+      )`,
+      )
+      .eq("id") //use req.userId as bouncer
+      .single();
+
+    if (error) {
+      console.error("profile", error.message);
+      return res.status(404).json({ error: "fetch error." });
+    }
+    return res.status(200).json(profile);
+  } catch (error) {
+    return res.status(500).json({ error: "Something went wrong" });
+  }
+});
+
+
+
+
+
+
+
+
+
+/* new user */
+app.post(
+  "/server/auth/isnewUser/send-otp",
+  requestLimiter,
+  async (req, res) => {
+    try {
+      const { email, fullName } = req.body;
+      if (typeof email !== "string" || typeof fullName !== "string") {
+        return res.status(400).json("Invalid input type");
+      }
+      if (
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+        fullName.trim().length > 30 ||
+        !/^[a-zA-Z]+( [a-zA-Z]+)*$/.test(fullName)
+      ) {
+        return res.status(400).json("Invalid data format");
+      }
+
+      await requestOtp(email, fullName);
+      res.status(200).json({
+        success: true,
+        message: "Mail sent",
+      });
+    } catch (err) {
+      console.error("OTP send failed:", err);
+      res.status(500).json({ success: false, message: "Otp not delivered" });
+    }
+  },
+);
+
+/* user verification */
+app.post("/server/auth/verify-otp", async (req, res) => {
+  try {
+    const { email, userOtpInput, fullName } = req.body;
+    if (typeof email !== "string" || typeof userOtpInput !== "string") {
+      return res.status(400).json("Invalid input format");
+    }
+    if (!/^\d{6}$/.test(userOtpInput)) {
+      return res.status(400).json("Invalid OTP format");
+    }
+
+    const verifyRes = await verifyOtp(email, userOtpInput, fullName);
+    const { sessionId, expires_at } = verifyRes.session;
+    res.cookie("vsid", sessionId, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+      expires: new Date(expires_at),
+    });
+    res.status(200).json({
+      success: true,
+      message: "Sign-in successful",
+    });
+  } catch (err) {
+    console.error("OTP verification failed:", err);
+  }
+});
+
+/* user signin */
+app.post("/server/auth/sign-in/verify", requestLimiter, async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (
+      typeof email !== "string" ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
+      return res.status(400).json("Invalid input type");
+    }
+
+    const { data: existing, error: error } = await supabaseAdmin
+      .from("profiles")
+      .select("email")
+      .eq("email", email)
+      .maybeSingle();
+
+    if (error) {
+      return res.status(500).json({
+        error: "Internal server error.",
+      });
+    }
+
+    if (!existing) {
+      return res.status(404).json({
+        error: "No user found with this email. Please sign up first.",
+      });
+    }
+    await requestOtp(email);
+    res.status(200).json({
+      success: true,
+      message: "Mail sent",
+    });
+  } catch (err) {
+    console.error("OTP send failed:", err);
+    if (err.response) {
+      console.error("Api response:", err.response.data);
+    }
+    res.status(500).json({ success: false, message: "Sign in failed." });
+  }
 });
 
 /* fetching feed */
@@ -353,33 +381,6 @@ app.get("/server/user", requireAuth, async (req, res) => {
     },
     accessTokenExpiresAt: new Date(req.sessionExpiry).getTime(),
   });
-});
-
-/* profile */
-app.get("/server/profile/:id", requireAuth, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { data: profile, error } = await supabaseClient
-      .from("profiles")
-      .select(
-        `bio, author:public_profiles!author_id (
-        id,
-        full_name,
-        username,
-        avatar_url
-      )`,
-      )
-      .eq("id") //use req.userId as bouncer
-      .single();
-
-    if (error) {
-      console.error("profile", error.message);
-      return res.status(404).json({ error: "fetch error." });
-    }
-    return res.status(200).json(profile);
-  } catch (error) {
-    return res.status(500).json({ error: "Something went wrong" });
-  }
 });
 
 /* log-out */
