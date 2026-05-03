@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useLocation, Routes, Route } from "react-router-dom";
+import { useNavigate, useLocation, Routes, Route, Outlet } from "react-router-dom";
 import index from "../index-styles.module.css";
 import { CloseBtn } from "../components/Buttons";
 import { Landing } from "../components/Landing";
@@ -33,6 +33,9 @@ export const HomePage = () => {
   ];
   const isModalOpen = paths.includes(location.pathname);
 
+  const SignInLayout = () => <Outlet />;
+  const SignUpLayout = () => <Outlet />;
+
   useEffect(() => {
     isModalOpen
       ? (document.body.style.overflow = "")
@@ -55,25 +58,56 @@ export const HomePage = () => {
               <CloseBtn closeModal={() => navigate("/")} />
 
               <Routes>
-                <Route
-                  path="/signup"
-                  element={
-                    <SignUpView
-                      switchToEmailSignUp={() => navigate("/signup/email")}
-                      switchViewToSignIn={() => navigate("/signin")}
-                    />
-                  }
-                />
-                <Route
-                  path="/signin"
-                  element={
-                    <SignInView
-                      switchViewToSignUp={() => navigate("/signup")}
-                      switchToEmailSignIn={() => navigate("/signin/email")}
-                      switchViewToForgotEmail={() => navigate("/forgot")}
-                    />
-                  }
-                />
+                <Route path="/signup" element={<SignUpLayout />}>
+                  <Route
+                    index
+                    element={
+                      <SignUpView
+                        switchToEmailSignUp={() => navigate("/signup/email")}
+                        switchViewToSignIn={() => navigate("/signin")}
+                      />
+                    }
+                  />
+                  <Route
+                    path="email"
+                    element={
+                      <SignUpWithEmail
+                        signUpOptions={() => navigate("/signup")}
+                        showOtpPage={() => navigate("/user/verify")}
+                        onSignUpSuccess={(email, fullName) => {
+                          setSharedEmail(email);
+                          setSharedName(fullName);
+                        }}
+                      />
+                    }
+                  />
+                </Route>
+
+                <Route path="/signin" element={<SignInLayout />}>
+                  <Route
+                    index
+                    element={
+                      <SignInView
+                        switchViewToSignUp={() => navigate("/signup")}
+                        switchToEmailSignIn={() => navigate("/signin/email")}
+                        switchViewToForgotEmail={() => navigate("/forgot")}
+                      />
+                    }
+                  />
+                  <Route
+                    path="email"
+                    element={
+                      <SignInWithEmail
+                        signInOptions={() => navigate("/signin")}
+                        showOtpPage={() => navigate("/user/verify")}
+                        onSignInSuccess={(email) => {
+                          setSharedEmail(email);
+                        }}
+                      />
+                    }
+                  />
+                </Route>
+
                 <Route
                   path="/forgot"
                   element={
@@ -82,31 +116,7 @@ export const HomePage = () => {
                     />
                   }
                 />
-                <Route
-                  path="/signup/email"
-                  element={
-                    <SignUpWithEmail
-                      signUpOptions={() => navigate("/signup")}
-                      showOtpPage={() => navigate("/user/verify")}
-                      onSignUpSuccess={(email, fullName) => {
-                        setSharedEmail(email);
-                        setSharedName(fullName);
-                      }}
-                    />
-                  }
-                />
-                <Route
-                  path="/signin/email"
-                  element={
-                    <SignInWithEmail
-                      signInOptions={() => navigate("/signin")}
-                      showOtpPage={() => navigate("/user/verify")}
-                      onSignInSuccess={(email) => {
-                        setSharedEmail(email);
-                      }}
-                    />
-                  }
-                />
+
                 <Route
                   path="/user/verify"
                   element={
