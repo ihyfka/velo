@@ -84,7 +84,7 @@ const NavUtil = () => {
 };
 
 
-const PubUtil = ({ edit, publish, selectPanel }) => {
+const PubUtil = ({ edit, saveAsDraft, selectPanel }) => {
   return (
     <>
       <div className={dash["pub-util"]}>
@@ -223,11 +223,11 @@ const PubUtil = ({ edit, publish, selectPanel }) => {
         {/* {panel === "publish" && ( */}
         <button
           className={dash["pub-btn"]}
-          onClick={publish}
+          onClick={saveAsDraft}
           disabled={status.state === "loading"}
         >
           <span>
-            {status.state === "loading" ? "Publishing..." : "Publish"}
+            {status.state === "loading" ? "Saving..." : "Save"}
           </span>
         </button>
         {/* )} */}
