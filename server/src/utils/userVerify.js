@@ -75,7 +75,7 @@ export const verifyOtp = async (email, userOtpInput, fullName) => {
           username: retryUsername,
         });
         if (error) return { success: false, message: profileError.message };
-        // return { success: true, data: data };
+        return { success: true, message: "Success" };
       } else {
         return { success: false, message: "Failed to create user profile." };
       }
