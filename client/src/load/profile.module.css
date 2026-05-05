@@ -1,0 +1,169 @@
+.skeleton-container {
+  display: flex;
+  font-family: sans-serif;
+  width: 100%;
+  height: 100dvh;
+  align-items: center;
+  justify-content: center;
+}
+
+.skeleton-element {
+  border-radius: 7px;
+  margin-bottom: 8px;
+  animation: shimmer 2s infinite ease;
+}
+
+@keyframes shimmer {
+  0% {
+    background: #11182710;
+  }
+
+  33% {
+    background: #11182730;
+  }
+
+  67% {
+    background: #11182710;
+  }
+
+  100% {
+    background: #11182710;
+  }
+}
+
+.skeleton-circle {
+  border-radius: 50%;
+}
+
+.skeleton-text-line {
+  height: 25px;
+}
+
+.skeleton-title {
+  min-height: 30px;
+  margin-bottom: 12px;
+}
+
+.skeleton-meta {
+  height: 12px;
+}
+
+.profile-page-skeleton {
+  padding: 20px;
+  max-width: 900px;
+  width: 90%;
+}
+
+.profile-main-section-skeleton {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.desktop-info-block {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.desktop-actions-skeleton {
+  display: flex;
+  gap: 8px;
+}
+
+.tabs-skeleton {
+  display: flex;
+  gap: 16px;
+  border-bottom: 1px solid #e0e2e6;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+}
+
+.content-list-skeleton {
+  padding: 16px 0;
+}
+
+.content-item-skeleton {
+  margin-bottom: 20px;
+}
+
+.content-item-skeleton:last-child {
+  margin-bottom: 0;
+}
+
+.profile-pic-skeleton {
+  width: 100px;
+  height: 100px;
+}
+
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mb-16 {
+  margin-bottom: 16px;
+}
+
+.center {
+  margin: 0 auto;
+  display: block;
+}
+
+.w-180 {
+  width: 180px;
+}
+
+.w-150 {
+  width: 150px;
+}
+
+.w-120 {
+  width: 120px;
+}
+
+.w-100 {
+  width: 100px;
+}
+
+.w-80 {
+  width: 80px;
+}
+
+.w-70 {
+  width: 70%;
+}
+
+@media (max-width: 960px) {
+  .skeleton-container {
+    min-height: max-content;
+    min-width: 100%;
+  }
+}
+
+@media (max-width: 500px) {
+  .skeleton-container {
+    height: calc(100dvh - 61px);
+  }
+
+  .profile-page-skeleton {
+    padding: 15px;
+  }
+
+  .profile-main-section-skeleton {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .desktop-info-block {
+    width: 100%;
+  }
+
+  .tabs-skeleton {
+    border-bottom: 1px solid #e0e2e6;
+    margin-top: 10px;
+  }
+}
