@@ -14,7 +14,7 @@ createRoot(document.getElementById("root")).render(
       <BrowserRouter>
         <ScrollToTop />
         <AuthProvider>
-          <App />
+            <App />
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
