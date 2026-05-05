@@ -16,7 +16,6 @@ export const contentFeedRoutes = (
     <Route path="/metrics" element={<MetricsView />} />
     <Route path="/settings" element={<HelpView />} />
     <Route path="*" element={<NotFound />} />
-    <Route path="/profile" element={<ProfilePage />} />
-    {/* profile should be /@username */}
+    <Route path="/me/profile" element={<ProfilePage />} />
   </>
 );
