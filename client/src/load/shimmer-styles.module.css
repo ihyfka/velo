@@ -62,7 +62,7 @@
 .sub,
 .img,
 .popular {
-  animation: shimmer 2.5s infinite ease;
+  animation: shimmer 2s infinite ease;
 }
 
 @keyframes shimmer {
