@@ -40,3 +40,12 @@
   font-style: italic;
   font-display: swap;
 }
+
+/* bree */
+@font-face {
+  font-family: "velo", sans-serif;
+  src: url("../fonts/BreeSerif-Regular.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

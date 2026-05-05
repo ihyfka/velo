@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 *,
 *::before,
 *::after {
@@ -11,6 +13,7 @@
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  --def-family: velo;
   --zeroth-family: velo-default, sans-serif;
   --primary-family: "velo-alt-1", serif;
   --secondary-family: "velo-alt-2", sans-serif;
