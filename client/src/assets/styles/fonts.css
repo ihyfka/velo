@@ -49,3 +49,12 @@
   font-style: normal;
   font-display: swap;
 }
+
+/* lexend */
+@font-face {
+  font-family: "headl", sans-serif;
+  src: url("../fonts/LexendDeca-VariableFont_wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

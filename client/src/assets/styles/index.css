@@ -13,6 +13,7 @@
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  --head: headl;
   --def-family: velo;
   --zeroth-family: velo-default, sans-serif;
   --primary-family: "velo-alt-1", serif;
