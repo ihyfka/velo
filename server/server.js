@@ -137,72 +137,14 @@ app.post("/server/push-new-article", requireAuth, async (req, res) => {
   return res.status(201).json({ message: "Article saved successful", data });
 });
 
-/* user profile */
-app.get(
-  "/server/profile", requireAuth, 
-  async (req, res) => {
-     const user = req.userId;
-    try {
-      const { data: profile, error } = await supabaseAdmin
-        .from("profiles")
-        .select("id, full_name, email, username, avatar_url, bio")
-        .eq("id", user)
-        .single();
 
-      if (req.userId !== profile.id) return res.status(403);
 
-      if (!profile) return res.status(404).json({ error: "Profile not found" });
 
-      if (error) {
-        console.error("profile", error.message);
-        return res.status(404).json({ error: "Error" });
-      }
-      return res.status(200).json(profile);
-    } catch (error) {
-      return res.status(500).json({ error: "Something went wrong" });
-    }
-  },
-);
 
-/* general profile */
-// useEffect(() => {
-//     if (!user) return;
 
-//     const fetchProfile = async () => {
-//       const res = await fetch(`${base_url}/server/profile/${user.id}`, {
-//         credentials: "include",
-//       });
-//       const data = await res.json();
-//       setProfile(data.profile);
-//     };
 
-//     fetchProfile();
-//   }, [user]);
-app.get("/server/profile/:id", async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { data: profile, error } = await supabaseClient
-      .from("profiles")
-      .select(
-        `bio, author:public_profiles!author_id (
-        id,
-        full_name,
-        username,
-        avatar_url
-      )`,
-      )
-      .eq("id") //use req.userId as bouncer
-      .single();
 
-    if (error) {
-      console.error("profile", error.message);
-      return res.status(404).json({ error: "fetch error." });
-    }
-    return res.status(200).json(profile);
-  } catch (error) {
-    return res.status(500).json({ error: "Something went wrong" });
-  }
-});
+
 
 
 /* new user */
@@ -266,6 +208,33 @@ app.post("/server/auth/verify-otp", async (req, res) => {
     console.error("OTP verification failed:", err);
   }
 });
+
+/* user profile */
+app.get(
+  "/server/profile", requireAuth, 
+  async (req, res) => {
+     const user = req.userId;
+    try {
+      const { data: profile, error } = await supabaseAdmin
+        .from("profiles")
+        .select("id, full_name, email, username, avatar_url, bio")
+        .eq("id", user)
+        .single();
+
+      if (req.userId !== profile.id) return res.status(403);
+
+      if (!profile) return res.status(404).json({ error: "Profile not found" });
+
+      if (error) {
+        console.error("profile", error.message);
+        return res.status(404).json({ error: "Error" });
+      }
+      return res.status(200).json(profile);
+    } catch (error) {
+      return res.status(500).json({ error: "Something went wrong" });
+    }
+  },
+);
 
 /* user signin */
 app.post("/server/auth/sign-in/verify", requestLimiter, async (req, res) => {
