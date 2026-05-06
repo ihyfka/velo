@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import { base_url } from "@/config/baseUrl.js";
-import { useAuth } from "@/context/AuthContext";
 import indexstyle from "../index-styles.module.css";
 
 export const SignUpWithEmail = ({
@@ -20,7 +19,7 @@ export const SignUpWithEmail = ({
     setLoadingVerify(true);
 
     try {
-      const res = await fetch(`${base_url}/server/auth/isnewUser/send-otp`, {
+      const res = await fetch(`${base_url}/server/auth/onboarding`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -223,7 +222,6 @@ export const VerifyEmailOTP = ({
   const [error, setError] = useState(null);
   const [values, setValues] = useState(Array(6).fill(""));
   const inputRefs = useRef([]);
-  const { setUser } = useAuth();
 
   const handleChange = (index, e) => {
     const nextValue = e.target.value;
@@ -267,13 +265,18 @@ export const VerifyEmailOTP = ({
         throw error;
       } else {
         onSuccess();
-        setUser(data.user);
       }
     } catch (err) {
       if (err.status === 401) {
         setError("Invalid credentials.");
+      } else if (err.status === 400) {
+        setError("Your session has expired. Please request a new code.");
+      } else if (err.status === 500) {
+        setError(
+          "Something went wrong on our end. Please try again in a moment.",
+        );
       } else {
-        console.error("An error occured.", err);
+        setError("An error occurred.");
       }
     } finally {
       setLoadingVerify(false);
@@ -304,7 +307,11 @@ export const VerifyEmailOTP = ({
           />
         ))}
       </div>
-
+      {error && (
+        <p style={{ marginBottom: "5px" }} className={indexstyle["error-text"]}>
+          {error}
+        </p>
+      )}
       <div className={indexstyle["auth-buttons"]}>
         <button
           className={`${indexstyle.btn} ${indexstyle["reset-btn"]}`}
