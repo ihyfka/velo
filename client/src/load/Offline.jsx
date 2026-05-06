@@ -1,43 +1,58 @@
-// Offline.jsx
-import React, { useState, useEffect } from "react";
-import "./ErrorPages.css";
+import styles from "./offline.module.css";
 
-const Offline = () => {
-  // Initialize state based on the browser's current online status
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
-
-  useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("offline", handleOffline);
-
-    // Cleanup listeners on unmount
-    return () => {
-      window.removeEventListener("online", handleOnline);
-      window.removeEventListener("offline", handleOffline);
-    };
-  }, []);
-
-  // Don't render anything if the user is online
-  if (isOnline) {
-    return null;
-  }
+export const OfflineScreen = () => {
+  const handleCheckConnection = () => {
+    window.location.reload();
+  };
 
   return (
-    <div className="error-container">
-      <div className="error-icon">📡</div>
-      <h1 className="error-title">You're Offline</h1>
-      <p className="error-message">
-        It seems you've lost your internet connection. Please check your network
-        settings and try again.
-      </p>
-      <button className="error-button" onClick={() => window.location.reload()}>
-        Refresh Page
-      </button>
+    <div className={styles.container}>
+      <div className={styles.content}>
+        <div className={styles.iconWrapper}>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <g stroke-width="0"></g>
+            <g
+              id="SVGRepo_tracerCarrier"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></g>
+            <g>
+              <g>
+                <path
+                  d="M17.8506 11.5442C17.0475 10.6829 16.0641 10.0096 14.9707 9.57227M20.7759 8.81625C19.5712 7.52437 18.0961 6.51439 16.4561 5.8584C14.816 5.20241 13.0514 4.91635 11.2881 5.02111M8.34277 14.5905C8.95571 13.9332 9.73448 13.4532 10.5971 13.2012C11.4598 12.9491 12.3745 12.9335 13.2449 13.1574M6.14941 11.5438C7.09778 10.5268 8.29486 9.77461 9.62259 9.36133M3.22363 8.81604C4.1215 7.85319 5.17169 7.04466 6.33211 6.42285M4.41406 4L18.5562 18.1421M12 19C11.4477 19 11 18.5523 11 18C11 17.4477 11.4477 17 12 17C12.5523 17 13 17.4477 13 18C13 18.5523 12.5523 19 12 19Z"
+                  stroke="#000000"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <h1 className={styles.title}>
+          Oops, You're <span className={styles.highlight}>Offline</span>
+        </h1>
+
+        <p className={styles.description}>
+          Please check your Wi-Fi, mobile data, or router connection and try
+          again.
+        </p>
+
+        <div className={styles.actions}>
+          <button
+            onClick={handleCheckConnection}
+            className={styles.primaryButton}
+          >
+            I'm Back Online
+          </button>
+        </div>
+      </div>
     </div>
   );
 };
 
-export default Offline;
