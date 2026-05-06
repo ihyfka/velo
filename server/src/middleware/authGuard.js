@@ -14,10 +14,20 @@ export const requireAuth = async (req, res, next) => {
       .eq("session_token", sessionId)
       .single();
 
-    if (error || !session) {
+    if (error) {
+      return res
+        .status(503)
+        .json({
+          user: null,
+          error: "Service temporarily unavailable. Please try again.",
+        });
+    }
+
+    if (!session) {
       res.clearCookie("vsid");
       return res.status(401).json({ user: null, error: "Invalid session." });
     }
+
     if (new Date() > new Date(session.expires_at)) {
       await supabaseAdmin
         .from("sessions")
