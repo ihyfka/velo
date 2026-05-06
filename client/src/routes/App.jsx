@@ -5,11 +5,15 @@ import { NotFound } from "./404";
 import { CreateArticle } from "../stage/editor/Editor";
 import { ContentFeed } from "../stage/pages/ContentFeed";
 import { Route, Routes, Navigate } from "react-router-dom";
+import { ServerDownScreen } from "../load/ServerDownScreen";
+import { OfflineScreen } from "../load/Offline";
 
 function App() {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, currentStatus } = useAuth();
   if (isLoading) return <Load />;
+  if (currentStatus === "server_error") return <ServerDownScreen />;
   if (!user) {
+    if (currentStatus === "offline") return <OfflineScreen />;
     return (
       <Routes>
         <Route path="/*" element={<HomePage />} />
