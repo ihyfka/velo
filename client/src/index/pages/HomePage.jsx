@@ -1,5 +1,12 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useLocation, Routes, Route, Outlet } from "react-router-dom";
+import {
+  useNavigate,
+  Navigate,
+  useLocation,
+  Routes,
+  Route,
+  Outlet,
+} from "react-router-dom";
 import index from "../index-styles.module.css";
 import { CloseBtn } from "../components/Buttons";
 import { Landing } from "../components/Landing";
@@ -15,9 +22,17 @@ import {
   VerifyEmailOTP,
 } from "../components/EmailOptions";
 
+const ProtectedRoute = ({ isAllowed, redirectPath = "/signup", children }) => {
+  if (!isAllowed) {
+    return <Navigate to={redirectPath} replace />;
+  }
+  return children;
+};
+
 export const HomePage = () => {
   const [sharedEmail, setSharedEmail] = useState("");
   const [sharedName, setSharedName] = useState("");
+  const [isVerifying, setIsVerifying] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -120,15 +135,34 @@ export const HomePage = () => {
                 <Route
                   path="/user/verify"
                   element={
-                    <VerifyEmailOTP
-                      emailToVerify={sharedEmail}
-                      nameToVerify={sharedName}
-                      onSuccess={() => navigate("/loading")}
-                      goBack={() => navigate("/signup")}
-                    />
+                    <ProtectedRoute
+                      isAllowed={!!sharedEmail}
+                      redirectPath="/signup"
+                    >
+                      <VerifyEmailOTP
+                        emailToVerify={sharedEmail}
+                        nameToVerify={sharedName}
+                        onSuccess={() => {
+                          setIsVerifying(true);
+                          navigate("/loading");
+                        }}
+                        goBack={() => navigate("/signup")}
+                      />
+                    </ProtectedRoute>
                   }
                 />
-                <Route path="/loading" element={<Dots />} />
+
+                <Route
+                  path="/loading"
+                  element={
+                    <ProtectedRoute
+                      isAllowed={isVerifying}
+                      redirectPath="/signup"
+                    >
+                      <Dots />
+                    </ProtectedRoute>
+                  }
+                />
               </Routes>
             </div>
           </div>
