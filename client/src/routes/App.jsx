@@ -7,11 +7,12 @@ import { ContentFeed } from "../stage/pages/ContentFeed";
 import { Route, Routes, Navigate } from "react-router-dom";
 import { ServerDownScreen } from "../load/ServerDownScreen";
 import { OfflineScreen } from "../load/Offline";
+import { Settings } from "../stage/tabs/Settings";
 
 function App() {
   const { user, isLoading, currentStatus } = useAuth();
   if (isLoading) return <Load />;
-  if (currentStatus === "server_error") return <ServerDownScreen />;
+
   if (!user) {
     if (currentStatus === "offline") return <OfflineScreen />;
     return (
@@ -21,7 +22,7 @@ function App() {
       </Routes>
     );
   }
-
+  if (user && currentStatus === "server_error") return <ServerDownScreen />;
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/feed" replace />} />
